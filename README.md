@@ -1,14 +1,14 @@
-# The AI Practice Room · AI, made playable
+# AI Learning Room · AI, made playable
 
-**What can an AI assistant actually do, and how would you know?** The AI Practice Room is a browser-based lab for curious beginners, instructors and teams. Nine short missions let you change a prediction, check a claim and build a useful prompt. Come back after a product update to see which assumptions still hold.
+**What can an AI assistant actually do, and how would you know?** AI Learning Room is a browser-based lab for curious beginners, instructors and teams. Nine short missions let you change a prediction, check a claim and build a useful prompt. Come back after a product update to see which assumptions still hold.
 
-[![The AI Practice Room intro. An astronaut reaches for a star. How does AI choose a word?](docs/media/AI-Practice-Room-Poster.jpg)](docs/media/AI-Practice-Room-Intro.mp4)
+[![AI Learning Room intro. An astronaut reaches for a star. How does AI choose a word?](docs/media/AI-Learning-Room-Poster.jpg)](docs/media/AI-Learning-Room-Intro.mp4)
 
-[48-second introduction](docs/media/AI-Practice-Room-Intro.mp4) · [Listen to Blue Hour](docs/media/AI-Practice-Room-Blue-Hour.mp3) · [Visual transcript](docs/media/AI-Practice-Room-Intro.txt) · [Three-page field guide](docs/media/AI-Practice-Room-Field-Guide.pdf)
+[48-second introduction](docs/media/AI-Learning-Room-Intro.mp4) · [Listen to Blue Hour](docs/media/AI-Learning-Room-Blue-Hour.mp3) · [Visual transcript](docs/media/AI-Learning-Room-Intro.txt) · [Three-page field guide](docs/media/AI-Learning-Room-Field-Guide.pdf)
 
 ## Licensing
 
-The software uses the MIT License. The original lessons, quizzes, field guide, illustrations, video and music are covered separately by [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) to the extent the licensor holds the relevant rights. This distinction also applies to lesson text embedded in code. See [Content license and attribution](CONTENT-LICENSE.md) for coverage, examples and exclusions.
+The software uses the MIT License. The original lessons, quizzes, field guide, illustrations, keepsake artwork, video and music are covered separately by [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) to the extent the licensor holds the relevant rights. This distinction also applies to lesson text embedded in code. See [Content license and attribution](CONTENT-LICENSE.md) for coverage, examples and exclusions.
 
 ## Start in under a minute
 
@@ -25,6 +25,16 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
 The sun and moon switch in the header changes between light and dark mode without resetting your current task. Your browser remembers the choice. If your device requests reduced motion, the lab pauses the opener and turns off animated card effects.
+
+## Explore the 3D collection
+
+[See the nine keepsakes in motion](docs/media/AI-Learning-Room-Keepsakes.mp4) · 8 seconds, silent
+
+<img src="docs/art/keepsakes/predict.webp" width="76" alt="Letter blocks"> <img src="docs/art/keepsakes/context.webp" width="76" alt="Floating island"> <img src="docs/art/keepsakes/proof.webp" width="76" alt="Planet finder"> <img src="docs/art/keepsakes/map.webp" width="76" alt="Constellation"> <img src="docs/art/keepsakes/tools.webp" width="76" alt="Signal satellite"> <img src="docs/art/keepsakes/memory.webp" width="76" alt="Memory stack"> <img src="docs/art/keepsakes/dinner.webp" width="76" alt="Pasta planet"> <img src="docs/art/keepsakes/email.webp" width="76" alt="Starlight letter"> <img src="docs/art/keepsakes/plan.webp" width="76" alt="Lunar clock">
+
+Choose **3D** on any mission card to pick up its miniature. Drag to turn it over, use the rotation controls, or focus the model and use the arrow keys. **Home** restores the starting view.
+
+Complete the mission to collect that piece. The planet beside the astronaut’s hand and the mission counter both open your flight log. You can inspect any piece before you earn it. A check means you completed the lesson.
 
 ## Try the boarding pass test
 
@@ -52,7 +62,7 @@ In **Model check**, choose **File reading**. Imagine an AI was asked to use only
 
 The prediction lab uses counts and weighted sampling. Word engine learns neighboring words. The activity map computes straight-line distances between hand-placed points. These small models make individual mechanisms visible. They cannot demonstrate the internal state or full capabilities of a commercial AI system. The other missions use written examples. Each debrief explains the limits and links to further reading.
 
-The AI Practice Room has no analytics, tracking scripts or AI service calls. External sources open only when selected. Anything you paste into another AI service is subject to its own policies. Use fictional or public information.
+AI Learning Room has no analytics, tracking scripts or AI service calls. External sources open only when selected. Anything you paste into another AI service is subject to its own policies. Use fictional or public information.
 
 ## Share or maintain a copy
 
@@ -70,8 +80,18 @@ This GitHub edition includes the **December 11, 2026** review snapshot. It runs 
 | [docs/catalog.js](docs/catalog.js) and [docs/daily.js](docs/daily.js) | Mission metadata, sources and prompt workshops |
 | [docs/lab.js](docs/lab.js) and [docs/engine.js](docs/engine.js) | Simulations and word generator |
 | [docs/updates.js](docs/updates.js) and [docs/review-data.js](docs/review-data.js) | Claim quiz, review status and dated evidence |
+| [docs/miniatures.js](docs/miniatures.js), [docs/keepsakes.js](docs/keepsakes.js) and [docs/stardust.css](docs/stardust.css) | Local 3D models, rotation controls, collection and motion |
 | [docs/check.js](docs/check.js) | Test prompts and comparison log |
 | [docs/media/](docs/media/) | Film, transcript, poster and PDF |
-| [tools/](tools/) | Optional release monitor, tests and documentation |
+| [tools/](tools/) | Optional release monitor, tests, documentation and media generators |
 
-The illustrations were created for The AI Practice Room with generative AI. The film pairs original motion graphics with “Blue Hour,” a gentle electronic instrumental composed for this project. DM Sans and Space Grotesk are bundled with their [font licenses](docs/fonts/). Product names belong to their respective owners. The AI Practice Room is an independent teaching project.
+The illustrations were created for AI Learning Room with generative AI. The film pairs original motion graphics with “Blue Hour,” a gentle electronic instrumental composed for this project. DM Sans and Space Grotesk are bundled with their [font licenses](docs/fonts/). Product names belong to their respective owners. AI Learning Room is an independent teaching project.
+
+## Rebuild the visuals
+
+All finished assets ship in the download. The following commands are optional for contributors.
+
+- Run `node tools/test_keepsakes.mjs` to render six views of each model and check that every piece stays inside the frame. Run `node tools/render_thumbs.cjs` with ImageMagick installed to refresh the thumbnails.
+- To render the planet, use Blender 4.3 with `blender -b -t 3 -P tools/brand.py -- 1024 192 brand.png`. The high-resolution emblem is also in [tools/brand.png](tools/brand.png).
+- With Python 3.10 or later, Pillow, NumPy, fontTools and FFmpeg with libx264, run `python3 tools/render_intro.py --logo tools/brand.png --audio docs/media/AI-Learning-Room-Intro.mp4 --output renders`. The audio is copied from the included video.
+- With Pillow, fontTools and ReportLab installed, run `python3 tools/render_guide.py` to make a fresh PDF in the repository root.

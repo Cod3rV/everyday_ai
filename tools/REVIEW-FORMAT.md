@@ -1,6 +1,6 @@
 # How to revise a release note
 
-Open [the current snapshot](../docs/review-data.js). The file contains a single data object so that The AI Practice Room can run from a local folder without fetching a JSON file.
+Open [the current snapshot](../docs/review-data.js). The file contains a single data object so that AI Learning Room can run from a local folder without fetching a JSON file.
 
 1. Read the primary announcement and compare it with the mission’s actual wording. Most new features affect an example or the test setup. The core mechanism may remain the same.
 2. Copy an existing entry and replace every field. Add a new ID for a distinct change. Keep the ID when correcting a note. A new review date on an existing ID will bring that note back to readers who marked the earlier version as read.

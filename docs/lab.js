@@ -5,7 +5,7 @@ const fresh=()=>({step:0,choice:-1,n:[3,6,1],temp:1,draws:[],pos:[30,38],window:
 function startLab(id,restart=false){
  if(playFromStart===id){restart=true;playFromStart=null}
  active=byID(id);trial=restart?fresh():(db.trials[id]||fresh());
- document.title=active.title+' · The AI Practice Room';
+ document.title=active.title+' · AI Learning Room';
  if(finished(id)&&!db.trials[id]&&!restart)trial.step=3;
  if(restart)record();
  viewLab();
@@ -21,7 +21,7 @@ function viewLab(){
  ${end?summary(m):`
  <div class="stepbar"><div class="steps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<s?'filled':i===s?'current':''}"></i>`).join('')}</div>Step ${s+1} of 3</div>
  <div class="labgrid">
- <div class="demobox"><div class="demotop"><img alt="" src="art/${m.id}.webp"><span>${challenge.label}</span></div><div class="demobody">${challenge.scene}</div></div>
+ <div class="demobox"><div class="demotop window3d"><img class="demopaint" alt="" src="art/${m.id}.webp">${sparkles(15)}<span>${challenge.label}</span><button class="mini-btn" data-act="inspect" data-id="${m.id}" aria-label="View ${esc(m.title)} in 3D">${miniature(m.id)}<i>${cubeIcon}3D</i></button></div><div class="demobody">${challenge.scene}</div></div>
  <section class="question" aria-labelledby="question"><h1 id="question" tabindex="-1">${challenge.title}</h1><p>${challenge.desc||''}</p>
  <div id="responses">${answers()}</div>
  </section></div>
@@ -219,7 +219,7 @@ function summary(m){
  const better=m.steps?[m.base,...m.steps.map(q=>q.options[q.good])].join(' '):'';
  const next=missions.slice(missions.indexOf(m)+1).find(x=>!finished(x.id))||byID(nextID());
  const head=m.id==='proof'?'The room is still pending.':m.id==='predict'?'You trained a tiny model.':m.id==='context'?'One clue changed the answer.':m.id==='memory'?'You traced a memory.':m.id==='map'?'You moved the match.':m.id==='tools'?'Booking confirmed.':m.id==='dinner'?'Dinner is sorted.':m.id==='email'?'A clear, kind no.':'Ten minutes to spare.';
- return `<section class="debrief"><div class="finishline"><div class="badgeart"><img src="art/${m.id}.webp" alt=""><span>${ico('done',22)}</span></div><div><div class="eyebrow">Mission complete · ${count()} of 9</div><h1>${head}</h1></div></div>
+ return `<section class="debrief"><div class="finishline"><button data-act="inspect" data-id="${m.id}" class="prize" title="View your keepsake in 3D" aria-label="View your earned keepsake in 3D">${sparkles(12)}${miniature(m.id)}<i>${cubeIcon}3D</i></button><div><div class="eyebrow">Mission complete · ${count()} of 9</div><h1>${head}</h1><button class="treasure-link textbtn" data-act="progress">${ico('spark',17)} Keepsake collected · View flight log</button></div></div>
  ${m.steps?`<h2>Compare the replies</h2><p class="fine">Written examples of what an assistant might say. Actual replies will vary.</p>
  <div class="compare"><div><div class="smallhead">Before</div><p>${m.before}</p></div><div><div class="smallhead">After</div><p>${m.after}</p></div></div>
  <details><summary>Your finished prompt</summary><p>${better}</p><button class="textbtn" data-act="copyBuilt">${ico('copy',17)}Copy prompt</button></details>`:''}

@@ -1,4 +1,4 @@
-/* The AI Practice Room · color and depth */
+/* AI Learning Room · color and depth */
 :root{
   --shadow:0 2px 4px #02031240,0 16px 36px -12px #0006;
   --sheen:#ffffff14;
@@ -199,7 +199,7 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
    border-color:color-mix(in srgb,var(--tone),#eee5ff44);
    box-shadow:0 24px 35px -16px #0008,0 14px 30px -10px color-mix(in srgb,var(--tone) 17%,transparent),0 1px 1px #fff3 inset}
  :root[data-theme="light"] :is(.mission,.probe,.quizbox).lit{box-shadow:0 21px 30px -18px #25184448,0 10px 30px -8px color-mix(in srgb,var(--tone) 38%,transparent)}
- .mission.lit .cover img{transform:scale(1.05)}
+ .mission.lit .cover .painting{transform:scale(1.05)}
  .release summary:hover:after{transform:scale(1.25)}
  .pass-answers button:hover,.filter:hover,.track:hover{transform:translateY(-2px)}
  .release summary:after{transition:transform .17s}

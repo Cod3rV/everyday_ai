@@ -5,8 +5,8 @@ window.addEventListener('DOMContentLoaded', () => {
   const film = find('video'), play = find('.film-play'), audio = find('.film-audio');
   const skip = find('.film-skip'), expand = find('.film-expand'), note = find('.film-note');
   const seek = find('input'), clock = find('.film-clock');
-  const key = 'ai-practice-room.intro.v1', reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const src = 'media/AI-Practice-Room-Intro.mp4';
+  const key = 'ai-learning-room.intro.v1', reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const src = 'media/AI-Learning-Room-Intro.mp4';
   const svg = paths => '<svg aria-hidden="true" viewBox="0 0 24 24">'+paths+'</svg>';
   const speaker = '<path d="M3 9h4l5-4v14l-5-4H3z"/>';
   const time = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2,'0');
@@ -52,7 +52,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (modal.open) return;
     modal.showModal();
     film.muted = true;
-    film.poster = 'media/AI-Practice-Room-Poster.jpg';
+    film.poster = 'media/AI-Learning-Room-Poster.jpg';
     if (!film.hasAttribute('src') || film.error) film.src = src;
     else film.currentTime = 0;
     status(); update(); message('');

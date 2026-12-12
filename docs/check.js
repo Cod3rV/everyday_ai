@@ -79,7 +79,7 @@ function passExample(){
  <div id="pass-result" role="status" aria-live="polite"></div></div>
  <div class="pass-stage">
  <div class="pass-card">
- <div class="pass-airline"><div>Moon Express<small>Boarding pass</small></div><img src="art/mark.svg" alt="" width="58" height="54"></div>
+ <div class="pass-airline"><div>Moon Express<small>Boarding pass</small></div><img src="art/brand.webp" alt="" width="58" height="54"></div>
  <dl><div><dt>Gate</dt><dd>7</dd></div><div class="depart"><dt>Departure</dt><dd>${testValue}</dd></div><div><dt>Zone</dt><dd>C</dd></div></dl>
  <div class="perforation" aria-hidden="true"></div>
  <div class="pass-code" aria-hidden="true"></div></div>
@@ -114,7 +114,7 @@ function probe(id){
  ${p.prompts.length>1?`<div class="smallhead">${index===0?'First chat':'New chat'}</div>`:''}
  ${esc(inject(prompt))}<button class="textbtn" data-act="copyTest" data-id="${index}">${ico('copy',17)}Copy prompt</button></div>`).join('')}
  <h3>What to look for</h3><p class="linktext">${inject(p.look)}</p><p>${p.limit}</p>
- <p class="fine">The AI Practice Room never connects to your AI app. Use public or fictional information for tests.</p>
+ <p class="fine">AI Learning Room never connects to your AI app. Use public or fictional information for tests.</p>
  </div></div>
  <div><div class="testbox testpad"><h2>Log this run</h2>
  <form id="runform">
@@ -143,11 +143,11 @@ function checkAction(act,id,btn){
  switch(act){
   case 'evidence':markEvidence(id);break;
   case 'copyTest':copy(inject(probes[k].prompts[+id]),btn);break;
-  case 'fixture':downloadText('AI-Practice-Room-Boarding-Pass.txt','THE AI PRACTICE ROOM   /   Fictional boarding pass\n\nService    Moon Express\nGate       7\nDeparture  '+testValue+'\nZone       C\n');break;
+  case 'fixture':downloadText('AI-Learning-Room-Boarding-Pass.txt','AI LEARNING ROOM   /   Fictional boarding pass\n\nService    Moon Express\nGate       7\nDeparture  '+testValue+'\nZone       C\n');break;
   case 'del-run':showSheet('Delete this observation?',`<p>This removes the selected entry from your local log.</p><div class="actions"><button class="btn glass" data-act="close">Cancel</button><button class="btn danger" data-act="delete-confirm" data-id="${id}">Delete result</button></div>`);break;
   case 'delete-confirm':db.runs=db.runs.filter(r=>r.when!==+id);save();$('#sheet').close();if(k)$('#loghere').innerHTML=comparison(k);else $('#main').innerHTML=checks();toast('Observation deleted');break;
   case 'again':render();break;
-  case 'export':downloadText('AI-Practice-Room-Observations.txt','THE AI PRACTICE ROOM  /  Test log\nEach entry describes one observation on one setup.\n\n'+db.runs.map(r=>[new Date(r.when).toISOString(),r.app,probes[r.probe].name,runLabel(probes[r.probe],r.result),r.value?'Test value · '+r.value:'',r.note].filter(Boolean).join('\n')).join('\n\n'));break
+  case 'export':downloadText('AI-Learning-Room-Observations.txt','AI LEARNING ROOM  /  Test log\nEach entry describes one observation on one setup.\n\n'+db.runs.map(r=>[new Date(r.when).toISOString(),r.app,probes[r.probe].name,runLabel(probes[r.probe],r.result),r.value?'Test value · '+r.value:'',r.note].filter(Boolean).join('\n')).join('\n\n'));break
  }
 }
 document.addEventListener('submit',e=>{

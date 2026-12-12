@@ -1,4 +1,4 @@
-# Maintain the curriculum for The AI Practice Room
+# Maintain the curriculum for AI Learning Room
 
 A maintainer can run this optional watch to find changes worth reviewing. It needs Python 3.10+ and an internet connection for the scan. It uses the standard library. No AI account, API key or personal token is required. The site runs independently.
 
@@ -7,17 +7,17 @@ A maintainer can run this optional watch to find changes worth reviewing. It nee
 From the repository root, run the offline tests and then the scan.
 
 ```sh
-python3 -B -m unittest discover -s tools -p 'test_ai_practice_room_watch.py' -v
-python3 tools/ai_practice_room_watch.py
+python3 -B -m unittest discover -s tools -p 'test_ai_learning_room_watch.py' -v
+python3 tools/ai_learning_room_watch.py
 ```
 
 Open `watch-output/review.md`. Keep `watch-output/baseline.json` in place for the next comparison. These are local working files. To recover missing history, copy a prior run’s baseline into that folder before scanning again.
 
 ## Enable the GitHub workflow
 
-1. In your copy, add [ai-practice-room-watch.yml](ai-practice-room-watch.yml) as `.github/workflows/ai-practice-room-watch.yml` on the default branch. Keep the Python files and fixtures under `tools/`.
-2. Enable GitHub Actions if necessary. Select **Actions → The AI Practice Room curriculum watch → Run workflow** on that branch.
-3. Read the job summary. The **ai-practice-room-review** artifact contains the Markdown queue and JSON baseline. A failed source check marks the run incomplete after the report is attached. Read the available findings and inspect the failing source manually.
+1. In your copy, add [ai-learning-room-watch.yml](ai-learning-room-watch.yml) as `.github/workflows/ai-learning-room-watch.yml` on the default branch. Keep the Python files and fixtures under `tools/`.
+2. Enable GitHub Actions if necessary. Select **Actions → AI Learning Room curriculum watch → Run workflow** on that branch.
+3. Read the job summary. The **ai-learning-room-review** artifact contains the Markdown queue and JSON baseline. A failed source check marks the run incomplete after the report is attached. Read the available findings and inspect the failing source manually.
 
 Scans run on Mondays at 13:17 UTC. Thursday’s scheduled job only reads the [Actions cache](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) to reduce seven-day idle eviction. GitHub may delay or skip [scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Normal Actions usage limits apply. Disable the workflow in Actions to stop both jobs.
 

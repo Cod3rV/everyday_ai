@@ -2,18 +2,18 @@
 // Set the saved palette before the first paint. Dark mode is the default.
 (() => {
   const root=document.documentElement;
-  const preference='ai-practice-room.appearance';
+  const preference='ai-learning-room.appearance';
   // Copy recognized progress once when a previous edition ran at this same origin.
   // Another app may still use its storage. Leave the old values intact.
   try {
-    const stateKey='ai-practice-room.learn.v1', migrated='ai-practice-room.migrated';
+    const stateKey='ai-learning-room.learn.v1', migrated='ai-learning-room.migrated';
     if(!localStorage.getItem(migrated)){
-      const old=localStorage.getItem('orbit.learn.v1');
+      const old=localStorage.getItem('ai-practice-room.learn.v1') || (!localStorage.getItem('ai-practice-room.migrated') && localStorage.getItem('orbit.learn.v1'));
       const state=old && JSON.parse(old);
       const compatible=state && ['done','marks','runs'].every(k=>Array.isArray(state[k]))
         && state.trials && typeof state.trials==='object' && typeof state.sound==='boolean';
       if(compatible && !localStorage.getItem(stateKey)) localStorage.setItem(stateKey,old);
-      const theme=localStorage.getItem('orbit.appearance');
+      const theme=localStorage.getItem('ai-practice-room.appearance') || (!localStorage.getItem('ai-practice-room.migrated') && localStorage.getItem('orbit.appearance'));
       if((compatible || !old) && !localStorage.getItem(preference) && (theme==='dark' || theme==='light'))
         localStorage.setItem(preference,theme);
       if(old || theme) localStorage.setItem(migrated,'1');
