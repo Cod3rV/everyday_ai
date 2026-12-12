@@ -1,0 +1,13 @@
+<svg viewBox="0 0 52 48" xmlns="http://www.w3.org/2000/svg" fill="none">
+<defs>
+<linearGradient id="moon" x2=".65" y2="1"><stop stop-color="#f5ebff"/><stop offset=".4" stop-color="#c9b6ff"/><stop offset="1" stop-color="#8960f2"/></linearGradient>
+<linearGradient id="ring"><stop stop-color="#af8aff"/><stop offset=".5" stop-color="#fff8ff"/><stop offset="1" stop-color="#c1adff"/></linearGradient>
+</defs>
+<g transform="rotate(-32 26 24)">
+<ellipse cx="26" cy="24" rx="25" ry="7" stroke="url(#ring)" stroke-width="2.8"/>
+<circle cx="26" cy="24" r="16.4" fill="url(#moon)"/>
+<path d="M8 26C14 30 38 30 44 26v2c-6 6-30 6-36 0Z" fill="#191626"/>
+<path d="M1 24a25 7 0 0 0 50 0" stroke="url(#ring)" stroke-width="2.8"/>
+</g>
+<path d="M41 1q0 5.5 5.5 5.5Q41 6.5 41 12q0-5.5-5.5-5.5Q41 6.5 41 1" fill="#fff"/>
+</svg>

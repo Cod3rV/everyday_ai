@@ -1,0 +1,68 @@
+name: The AI Practice Room curriculum watch
+
+"on":
+  workflow_dispatch:
+  schedule:
+    - cron: '17 13 * * 1' # Monday, 13:17 UTC
+    - cron: '17 13 * * 4' # Thursday, cache read only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-practice-room-watch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  keep-baseline:
+    if: github.event_name == 'schedule' && github.event.schedule == '17 13 * * 4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read the baseline between weekly checks to reduce idle eviction
+        uses: actions/cache/restore@v5
+        with:
+          path: watch-output/baseline.json
+          key: ai-practice-room-dates-v1-read-${{ github.run_id }}
+          restore-keys: ai-practice-room-dates-v1-
+
+  scan:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 13 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run offline checks
+        run: python3 -B -m unittest discover -s tools -p 'test_ai_practice_room_watch.py' -v
+      - name: Restore last comparison
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: watch-output/baseline.json
+          key: ai-practice-room-dates-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ai-practice-room-dates-v1-
+      - name: Read release notes
+        id: scan
+        continue-on-error: true
+        run: python3 tools/ai_practice_room_watch.py
+      - name: Show review queue
+        run: cat watch-output/review.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Attach review queue and comparison data
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-practice-room-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            watch-output/review.md
+            watch-output/baseline.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save baseline for the next scan
+        uses: actions/cache/save@v5
+        with:
+          path: watch-output/baseline.json
+          key: ai-practice-room-dates-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Flag scans that need manual checks
+        if: steps.scan.outcome == 'failure'
+        run: exit 1
