@@ -1,0 +1,127 @@
+/* One reading order, from the setup to the action and its consequence. */
+.mission .cardtext h3{margin-top:0}
+.learning .bridgein{width:min(92%,950px)}
+.learning .stepbar{margin:0;min-width:0;flex:1;max-width:395px;white-space:nowrap}
+.learning .labwrap{max-width:784px;padding-top:clamp(22px,5vh,64px)}
+.learning .lesson{padding:clamp(24px,4vw,44px);position:relative}
+.lessonhead{display:flex;align-items:center;gap:14px;justify-content:space-between;min-height:68px}
+.learning h1:focus{outline:none}
+.lessonhead h1{font-size:clamp(1.875rem,3.1vw,2.42rem);letter-spacing:-.047em}
+.lessonhead .mini-btn{position:relative;isolation:isolate;align-self:center;display:grid;place-items:center;flex:none;
+ width:94px;height:88px;margin:-12px -8px -6px 0;border-radius:18px;
+ background:radial-gradient(ellipse at 64% 35%,color-mix(in srgb,var(--tone) 54%,#18123d),#191437 62%,#100c23);
+ box-shadow:0 5px 16px #10092e20,inset 0 1px 1px #ffffff26;overflow:hidden}
+.lessonhead .miniature,.lessonhead .sculpt{position:absolute;width:88%;height:86%;top:-10%;object-fit:contain;transition:scale .3s}
+.lessonhead .mini-btn i{font-size:.75rem;padding:2px 5px;right:4px;bottom:4px;gap:3px}
+.lessonhead .mini-btn i svg{width:13px;height:13px}
+.lesson .setup{font-size:1.11rem;line-height:1.51;color:var(--pale);margin:16px 0 23px}
+.learning .previous{margin:10px 0}
+.lesson .ask{font-size:1.21rem;letter-spacing:-.018em;line-height:1.3;margin-top:24px;text-wrap:pretty}
+.lesson .choices{margin-top:14px;grid-template-columns:minmax(0,1fr)}
+.lesson .answer{min-width:0;width:100%;font-size:1.0625rem;min-height:63px}
+.lesson .letter{flex:none}
+.lesson .answer:disabled{opacity:.78}
+.lesson .explain{font-size:1.045rem}
+.lesson .next,.lesson .draw{min-height:49px}
+.lesson .next{margin-top:15px}
+.learning .record{padding:13px 18px;background:var(--high);border-radius:12px;font-size:1.06rem;line-height:1.48}
+.record strong{display:block;font-size:.9375rem;line-height:1.4;margin-bottom:4px;color:var(--lab-ink,var(--tone))}
+.record+.record{margin-top:10px}
+.evidence .quote{background:var(--high);border-radius:12px;padding:20px 16px;text-align:center}
+.built,.tune{padding:0;border:none}
+.built summary,.tune summary{color:var(--violet);padding:7px 0}
+.built p,.tune p{color:var(--pale);margin:2px 0 14px}
+.feedback .built{margin-top:8px}
+.tune{margin-top:11px}
+.tune[hidden]{display:none}
+.learning .messages div{display:flex;align-items:center;gap:10px;justify-content:space-between;text-decoration:none}
+.learning .messages div.dim{opacity:1;background:transparent;border-style:dashed;color:var(--sub)}
+.learning .messages small{font-weight:700;color:var(--mint)}
+.learning .dim small{color:inherit}
+.learning .plotbox{max-width:372px;margin:0 auto}
+.learning .plot{max-width:255px}
+/* The sentence itself is the choice. Tally marks are an optional visual cue. */
+.word{--word:#ff9dc9;text-align:left;letter-spacing:-.012em}
+.word.w1{--word:#80bcff}
+.word.w2{--word:#ffc76a}
+.word strong{color:var(--word)}
+:root[data-theme=light] .word{--word:#972057}
+:root[data-theme=light] .word.w1{--word:#1d51a4}
+:root[data-theme=light] .word.w2{--word:#824c06}
+.tally{margin-left:auto;display:flex;gap:4px}
+.tally i{border-radius:50%;height:12px;width:12px;box-shadow:inset 0 0 0 1px #33215a1c,inset 0 1px 2px #ffffff56}
+.times{font-weight:700;min-width:4.5em;color:var(--pale);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lesson .ending-choice{min-height:73px;font-size:1.12rem}
+.endings{border-collapse:collapse;width:100%;text-align:right;font-size:1.06rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.endings tbody td{width:20%;font-weight:bold;white-space:nowrap}
+.endings thead{color:var(--sub);font-size:.94rem}
+.endings thead th{padding:0 0 9px}
+.endings th:first-child{text-align:left}
+.endings tbody th{font-weight:400;padding:12px 0}
+.endings tr{border-bottom:1px solid var(--line)}
+.probbar{display:block;overflow:hidden;height:6px;border-radius:10px;background:var(--line);margin-top:6px}
+.probbar i{display:block;height:100%;border-radius:inherit;transition:width .23s}
+.revise{min-height:42px;font-size:.94rem;color:var(--sub)}
+.alter{display:flex;gap:12px;align-items:center;margin:9px 0 0;justify-content:space-between}
+.alter .countctrl{border:0;gap:10px;flex:none}
+.alter button.iconbtn{width:44px;height:44px;border:1px solid var(--frame)}
+.alter .add-gold{min-height:44px;min-width:128px;white-space:nowrap;width:auto;padding:8px 14px;gap:4px}
+#lead{font-weight:700;line-height:1.38;color:var(--pale)}
+#draws .beads{max-width:390px;margin:16px auto 0}
+.debrief .takeaway{color:var(--pale);font-size:1.125rem;margin-top:15px}
+.learning .debrief .actions{margin:24px 0}
+.learning .debrief .transfer{margin-bottom:15px;min-height:44px}
+.debrief .compare{margin:18px 0 8px}
+.debrief .fine{margin:0 0 14px}
+@media(prefers-reduced-motion:no-preference){
+ .learning .lesson{animation:panelEnter .3s ease-out}
+}
+@media(max-width:690px){
+ .learning .labwrap{width:min(94%,560px);padding-top:16px}
+ .learning .lesson{padding:21px 18px}
+ .learning .bridgein{height:62px;gap:10px}
+ .learning .steps{max-width:95px;gap:4px}
+ .learning .steps i{min-width:8px}
+ .learning .stepbar{gap:10px}
+ .lessonhead{min-height:58px;gap:9px}
+ .lessonhead h1{font-size:clamp(1.54rem,5.8vw,1.93rem);letter-spacing:-.038em}
+ .lessonhead .mini-btn{width:65px;height:65px;margin:0;border-radius:14px}
+ .lessonhead .mini-btn i{bottom:2px;right:2px;padding:2px 4px;font-size:.75rem}
+ .lesson .setup{margin:13px 0 17px;font-size:1rem}
+ .lesson .ask{font-size:1.12rem;margin-top:19px}
+ .lesson .answer{font-size:1rem;min-height:59px;gap:10px}
+ .lesson .ending-choice{padding:12px 10px}
+ .lesson .choices{gap:10px}
+ .lesson .explain,.learning .record{font-size:1rem}
+ .learning .record{padding:12px 14px}
+ .tally{display:none}
+ .times{font-size:.91rem;margin-left:auto;min-width:unset}
+ .endings{font-size:1rem}
+ .endings thead{font-size:.85rem}
+ .endings tbody td{width:23%}
+ .alter{flex-wrap:wrap;gap:10px}
+ .alter .countctrl{gap:7px}
+ .learning .plot{max-width:205px}
+ #lead{font-size:.94rem}
+}
+@media(max-width:440px){
+ .lesson .ending-choice{display:grid;grid-template-columns:auto 1fr auto;column-gap:9px;row-gap:2px}
+ .lesson .letter{width:26px;height:26px;min-width:26px}
+ .endings th:first-child{width:51%}
+ .learning .stepbar{gap:6px}
+ .learning .labicons{gap:2px}
+ .learning .steps{max-width:60px}
+}
+@media(max-width:380px){
+ .learning .steps{display:none}
+ .learning .lesson{padding:18px 13px}
+ .lesson .ending-choice{padding-inline:8px;column-gap:6px;font-size:.96rem}
+ .endings tbody td{font-size:.92rem}
+ .lesson .times{font-size:.845rem}
+}
+.observations:not(:empty){margin-top:14px;color:var(--pale);line-height:1.48}
+.learning .observations strong{color:var(--ink)}
+.learning .endings thead th{vertical-align:bottom}
+.checkhome .probebody{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.checkhome .probebody h2{font-size:1.115rem;line-height:1.32;letter-spacing:-.018em}
+.checkhome .probebody svg{color:var(--violet)}

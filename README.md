@@ -14,7 +14,7 @@ The software uses the MIT License. The original lessons, quizzes, field guide, i
 
 1. Choose **Code**, then **Download ZIP**. Extract the whole folder.
 2. Open [docs/index.html](docs/index.html) in a modern browser. Keep the neighboring folders and scripts in place.
-3. Watch the 48-second opener or choose **Skip intro**. Select **Start first mission** and add six gold examples. How often does gold appear in 30 draws?
+3. Watch the 48-second opener or choose **Skip intro**. Select **Start first mission** and choose the ending you think the model will favor. Use **+ Add gold** six times. Select **Draw 30 endings**. Compare **Model chance** with **This round**, then select **Roll again**. A roll gives you another sample without changing the odds.
 
 The missions run locally with no installation, AI account or API key. The opener plays muted on the first home visit in each tab. Select the speaker for music, or use **Replay intro** on the home page. Reduced motion, data saving and some browser policies may require you to press play. Direct mission links skip the film. The [video and guide](docs/start.html) also have their own page. From GitHub’s file viewer, download the files or use the repository’s published Pages site to run the app.
 
@@ -54,7 +54,7 @@ In **Model check**, choose **File reading**. Imagine an AI was asked to use only
 
 ## Return after an update
 
-- **Updates** links dated official announcements to affected missions. Filter by capability, try the six-claim quiz or use **For you** to revisit unread changes related to completed missions. A release announcement describes a rollout. Access can vary across accounts, plans, regions and settings.
+- **Recent updates** links official announcements to the missions they affect. Filter by capability or narrow the list to unread notes for completed missions. Open a note to see a quick test and its source. A release announcement describes a rollout. Access can vary across accounts, plans, regions and settings.
 - **Model check** provides three repeatable tests for web search, cross-chat memory and file reading. Run the prompts yourself in an AI app of your choice. Record what you saw, the app and model, and relevant settings. Repeat later and compare runs.
 - **Flight log** records mission progress on this browser. Select the progress ring to open it. Bookmarks, quiz scores and test notes also stay in browser storage. Use **Export log** to keep a text copy of your observations. Deleting site data or switching browser profiles can remove access to earlier progress.
 
@@ -78,7 +78,7 @@ This GitHub edition includes the **December 11, 2026** review snapshot. It runs 
 | --- | --- |
 | [docs/](docs/) | Complete browser application and local artwork |
 | [docs/catalog.js](docs/catalog.js) and [docs/daily.js](docs/daily.js) | Mission metadata, sources and prompt workshops |
-| [docs/lab.js](docs/lab.js) and [docs/engine.js](docs/engine.js) | Simulations and word generator |
+| [docs/lab.js](docs/lab.js), [docs/lesson.css](docs/lesson.css) and [docs/engine.js](docs/engine.js) | Mission flow, simulations and word generator |
 | [docs/updates.js](docs/updates.js) and [docs/review-data.js](docs/review-data.js) | Claim quiz, review status and dated evidence |
 | [docs/miniatures.js](docs/miniatures.js), [docs/keepsakes.js](docs/keepsakes.js) and [docs/stardust.css](docs/stardust.css) | Local 3D models, rotation controls, collection and motion |
 | [docs/check.js](docs/check.js) | Test prompts and comparison log |

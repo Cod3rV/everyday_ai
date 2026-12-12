@@ -190,15 +190,15 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
 .perforation{border-bottom:2px dashed #5345744a;margin:0 -24px 16px}
 .pass-code{height:30px;background:repeating-linear-gradient(90deg,#221d36 0 3px,transparent 3px 5px,#221d36 5px 6px,transparent 6px 7px,#221d36 7px 11px,transparent 11px 14px,#221d36 14px 16px,transparent 16px 18px,#221d36 18px 19px,transparent 19px 22px,#221d36 22px 27px,transparent 27px 28px)}
 /* Elevate the card at the pointer and let the highlight follow it. */
-.mission,.probe,.pass-card,.quizbox{position:relative;transition:transform .28s cubic-bezier(.2,.76,.24,1),box-shadow .28s,border-color .2s}
-.mission:after,.probe:after,.pass-card:after,.quizbox:after{content:"";position:absolute;pointer-events:none;inset:0;z-index:1;border-radius:inherit;background:radial-gradient(ellipse 95% 78% at var(--x,50%) var(--y,0%),#fff2,transparent 64%);opacity:0;transition:opacity .27s}
+.mission,.probe{position:relative;transition:transform .28s cubic-bezier(.2,.76,.24,1),box-shadow .28s,border-color .2s}
+.mission:after,.probe:after{content:"";position:absolute;pointer-events:none;inset:0;z-index:1;border-radius:inherit;background:radial-gradient(ellipse 95% 78% at var(--x,50%) var(--y,0%),#fff2,transparent 64%);opacity:0;transition:opacity .27s}
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
- :is(.mission,.probe,.pass-card,.quizbox).lit{transform:perspective(1000px) translateY(-5px) rotateX(var(--pitch,0deg)) rotateY(var(--roll,0deg))}
- :is(.mission,.probe,.pass-card,.quizbox).lit:after{opacity:1}
- :is(.mission,.probe,.quizbox).lit{
+ :is(.mission,.probe).lit{transform:perspective(1000px) translateY(-5px) rotateX(var(--pitch,0deg)) rotateY(var(--roll,0deg))}
+ :is(.mission,.probe).lit:after{opacity:1}
+ :is(.mission,.probe).lit{
    border-color:color-mix(in srgb,var(--tone),#eee5ff44);
    box-shadow:0 24px 35px -16px #0008,0 14px 30px -10px color-mix(in srgb,var(--tone) 17%,transparent),0 1px 1px #fff3 inset}
- :root[data-theme="light"] :is(.mission,.probe,.quizbox).lit{box-shadow:0 21px 30px -18px #25184448,0 10px 30px -8px color-mix(in srgb,var(--tone) 38%,transparent)}
+ :root[data-theme="light"] :is(.mission,.probe).lit{box-shadow:0 21px 30px -18px #25184448,0 10px 30px -8px color-mix(in srgb,var(--tone) 38%,transparent)}
  .mission.lit .cover .painting{transform:scale(1.05)}
  .release summary:hover:after{transform:scale(1.25)}
  .pass-answers button:hover,.filter:hover,.track:hover{transform:translateY(-2px)}

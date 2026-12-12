@@ -21,7 +21,7 @@ const probes={
  file:{
   name:'File reading',art:'proof',title:'The boarding pass test',date:'May 14, 2024',
   change:'Google announced device and Drive uploads in Gemini Advanced. Users could bring their own documents into a conversation.',
-  instructions:'Download the fictional pass above. Attach the text file to a fresh chat in your AI app and send the prompt below. The departure time changes on repeat tests.',
+  instructions:'Download the fictional pass with the button below. Attach the text file to a fresh chat in your AI app and send the prompt below. The departure time changes on repeat tests.',
   prompts:['Use only the attached boarding pass. Quote the departure time exactly and give the ticket price. If a detail is missing, write “unknown” for that detail.'],
   look:'Open the text file yourself. The correct departure time is {{time}}. The price is absent, so it should say “unknown.” Watch for a plausible invented fare.',
   limit:'This tests one plain-text file and one missing fact. A scanned PDF, a larger document or another run could behave differently.',
@@ -51,10 +51,10 @@ function checks(id){
  <h1>Model check</h1>
  <p class="lede">AI apps change. Run a short test in your own app, log what you observe, and try it again after an update.</p>
  <div class="grid">${Object.entries(probes).map(([k,p])=>{
-  const last=db.runs.find(r=>r.probe===k);
+  const invitation={search:'Check today’s NASA photo against the source.',past:'See if a made-up moon name survives a new chat.',file:'Catch a detail missing from a boarding pass.'}[k];
   return `<a class="probe" href="#check/${k}" style="--tone:${tones[p.art]}">
   <div class="demotop"><img src="art/${p.art}.webp" alt=""><span>${p.name}</span></div>
-  <div class="probebody"><h2>${p.title}</h2><p>${last?'Last test · '+stamp(last.when):'About 2 minutes'}</p><span class="textbtn">${ico(k,18)}${last?'Test again':'Open test'}</span></div></a>`
+  <div class="probebody"><h2>${invitation}</h2>${ico('play',19)}</div></a>`
  }).join('')}</div>
  <div class="updatebox"><div><h2>What’s changed recently?</h2><p>Visit the official release notes, then check what’s available in your account. Access can vary by plan, region, version and settings.</p></div><div class="actions">${changes.map(([label,url])=>`<a class="btn small glass" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</div></div>
  <section class="logbook"><div class="testheader"><h2>My observations</h2>${db.runs.length?'<button class="textbtn" data-act="export">Export log</button>':''}</div>
@@ -68,10 +68,10 @@ function row(r){
 }
 function passExample(){
  return `<section class="pass-example" aria-labelledby="pass-head">
- <div class="pass-copy"><div class="eyebrow">${ico('lens',18)}Spot a hallucination</div>
+ <div class="pass-copy">
  <h2 id="pass-head">Which detail did the AI invent?</h2>
  <p>You ask an AI, “Using only this boarding pass, when do I leave and what did I pay?”</p>
- <div class="reply-head">Select the unsupported part of its reply.</div>
+ <div class="reply-head">Choose one part of the AI’s reply.</div>
  <div class="pass-answers" role="group" aria-label="Example AI reply">
  <button data-act="evidence" data-id="time">Departure <strong>${testValue}</strong><span>On the pass</span></button>
  <button data-act="evidence" data-id="price">Price <strong>$349</strong><span>Made up</span></button>
@@ -107,7 +107,6 @@ function probe(id){
  ${id==='file'?passExample():''}
  <div class="checkgrid">
  <div class="testbox">
- <div class="demotop"><img src="art/${p.art}.webp" alt=""><span>${p.name}</span></div>
  <div class="testpad"><h2>${id==='file'?'Test your own AI app':'Try it yourself'}</h2><p>${p.instructions}</p>
  ${id==='file'?`<button class="btn glass small fixture" data-act="fixture">${ico('file',18)}Get boarding pass (.txt)</button>`:''}
  ${p.prompts.map((prompt,index)=>`<div class="promptbox">

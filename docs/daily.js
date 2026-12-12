@@ -3,11 +3,12 @@ const daily = [
     id: "dinner",
     title: "Fridge remix",
     teaser: "Turn last night’s pasta into dinner for two.",
-    situation: "You have cooked pasta, cherry tomatoes, garlic and olive oil. You need three easy steps to feed two people in 15 minutes, with one pan and no shopping.",
     base: "What should I make for dinner?",
     steps: [
       {
-        question: "Which line keeps you out of the grocery store?",
+        title: "Build a dinner prompt",
+        desc: "You have cooked pasta, cherry tomatoes, garlic and olive oil. Ask an AI assistant for a recipe using just those ingredients.",
+        question: "Which line rules out a grocery run?",
         options: [
           "Use ingredients most people keep in the pantry.",
           "Use only cooked pasta, cherry tomatoes, garlic and olive oil.",
@@ -17,7 +18,9 @@ const daily = [
         why: "The word “only” makes your ingredient list a limit."
       },
       {
-        question: "How do you make the recipe fit tonight?",
+        title: "Set the kitchen limits",
+        desc: "There are two of you, one pan and 15 minutes before dinner. Add those limits to your request.",
+        question: "Which line covers all three limits?",
         options: [
           "Keep it simple enough for a busy weeknight.",
           "Choose a quick dish with very little cleanup.",
@@ -27,7 +30,9 @@ const daily = [
         why: "A serving count, time limit and pan count give the model three clear targets."
       },
       {
-        question: "What would be easiest to follow at the stove?",
+        title: "Choose a recipe format",
+        desc: "You want three steps you can follow as you cook. Choose a final line for the assistant.",
+        question: "Which line gives you a step-by-step recipe?",
         options: [
           "Give three numbered steps with amounts and cooking times.",
           "List the ingredients and describe the cooking technique.",
@@ -46,10 +51,11 @@ const daily = [
     id: "email",
     title: "Inbox rescue",
     teaser: "Say no warmly without promising a rain check.",
-    situation: "Jo asks you to lead Friday’s workshop. You’re already booked and want to decline in two friendly sentences without offering another date or a follow-up.",
     base: "Help me reply to Jo.",
     steps: [
       {
+        title: "Draft a reply to Jo",
+        desc: "Jo wants you to lead Friday’s workshop. You’re already booked. Ask an AI assistant for help saying no.",
         question: "Which line tells the model what you’ve decided?",
         options: [
           "Jo invited me to lead a workshop this Friday.",
@@ -60,6 +66,8 @@ const daily = [
         why: "Saying “decline” settles the decision before the model starts drafting."
       },
       {
+        title: "Set a boundary",
+        desc: "You can’t commit to a later date or another conversation. Make that clear in your request.",
         question: "Which line rules out an accidental promise?",
         options: [
           "Don’t suggest another date or promise to follow up.",
@@ -70,6 +78,8 @@ const daily = [
         why: "Even “I’ll get back to you” creates a commitment without naming a date."
       },
       {
+        title: "Choose a tone",
+        desc: "You want to sound friendly and keep it to two sentences. Choose a final line for the assistant.",
         question: "How do you keep the reply warm and brief?",
         options: [
           "Write a formal note explaining the scheduling conflict.",
@@ -89,11 +99,12 @@ const daily = [
     id: "plan",
     title: "Clear the clutter",
     teaser: "Fit a messy to-do list into the next 30 minutes.",
-    situation: "Your call starts in 30 minutes. Send the agenda first (10 min), clear your desk (5 min) and make coffee (5 min). Sorting photos (20 min) can wait.",
     base: "Help me organize my day.",
     steps: [
       {
-        question: "Which details let the model check what fits?",
+        title: "Plan the next half hour",
+        desc: "Your call starts in 30 minutes. Sending the agenda takes 10 minutes, clearing your desk and making coffee take 5 each, and sorting photos takes 20.",
+        question: "Which line gives the assistant enough detail to plan?",
         options: [
           "I have 30 min before a call. Agenda 10 min, desk 5 min, coffee 5 min, photos 20 min.",
           "I have 30 min before a call to tackle my agenda, desk, coffee and photos.",
@@ -103,6 +114,8 @@ const daily = [
         why: "The time window and individual estimates let you check which tasks fit together."
       },
       {
+        title: "Put the agenda first",
+        desc: "The agenda has to go out before anything else. Sorting photos can wait. Add these priorities to your request.",
         question: "Which instruction protects the most important task?",
         options: [
           "Start with the quickest tasks to build momentum.",
@@ -113,6 +126,8 @@ const daily = [
         why: "Naming both the priority and the task that can wait settles the trade-off."
       },
       {
+        title: "Check the schedule",
+        desc: "You need to check the math before you follow the plan. Choose how the assistant should present it.",
         question: "How could you spot an overbooked plan at a glance?",
         options: [
           "Give me a checklist grouped by work and home.",

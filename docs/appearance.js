@@ -78,7 +78,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   }
   document.addEventListener('pointermove',event=>{
     if(!motion.matches || event.pointerType==='touch')return;
-    const item=event.target.closest('.mission,.probe,.pass-card,.quizbox');
+    const item=event.target.closest('.mission,.probe');
     if (item!==active) { clear(); active=item }
     if (!item) return;
     position=event;

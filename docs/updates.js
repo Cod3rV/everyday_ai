@@ -10,7 +10,6 @@ const isRead=e=>db.read?.[e.id]===e.reviewed;
 const due=e=>!isRead(e)&&e.lessons.some(finished);
 const backlog=()=>activeEntries.filter(due);
 const optTag=(s)=>`<span class="badge level${reviewStatuses.indexOf(s)}">${esc(s)}</span>`;
-const groupLabel=id=>['','Literacy','Judgment','Fluency'][byID(id).topic];
 const latestStatus=id=>{
  const entries=related(id);
  return entries.find(e=>['Contested','Under review'].includes(e.status))?.status||entries[0]?.status||'Verified'
@@ -23,7 +22,7 @@ function statusHelp(){
  'A dated source added an example or changed how to apply the lesson.',
  'Something may have changed. The note gives a check to run before relying on it.',
  'Evidence differs across sources or setups. The disagreement is open.',
- 'An older note is kept for context and left out of your refresher.'
+ 'An older note is kept for reference in the archive.'
  ][i]}</p></div>`).join('')}</div>
  <h3>Source coverage</h3><p>Last review · ${releaseDay(reviewData.checked)}</p>
  ${reviewData.coverage.map(([name,s])=>`<p>${esc(name)} · ${esc(s)}</p>`).join('')}
@@ -60,52 +59,68 @@ function quizRecord(){return db.quiz?'Last score · '+db.quiz.score+' of 6':'Six
 function lessonRow(m){return `<a class="logrow" href="#play/${m.id}"><img alt="" src="art/${m.id}.webp"><b>${m.title}</b><span>${finished(m.id)?'Review':m.time+' min'}</span></a>`}
 function catchUp(){
  const n=backlog().length;
- return n?`<a class="recap" href="#updates/for-you">${ico('spark',20)}<div><b>${n===1?'One update touches a mission you finished':n+' updates touch missions you finished'}</b><p>About ${n} min to catch up</p></div><strong>Review</strong></a>`:''
+ return n?`<a class="recap" href="#updates/missions">${ico('spark',20)}<b>${n} unread ${n===1?'update':'updates'} for missions you’ve finished</b><strong>Review ${ico('play',14)}</strong></a>`:''
 }
 function reviewNote(e,expanded=false){
  const date=releaseDay(e.date);
+ const alert=e.status==='Contested'||e.status==='Under review';
  return `<details class="release" id="item-${esc(e.id)}" ${expanded?'open':''}>
- <summary><span class="strip"><span class="topicname">${esc(e.category)}</span> ${esc(e.product)} · ${date}</span>
- <span class="release-title">${esc(e.title)}</span>
- <span class="release-tags">${optTag(e.status)}${isRead(e)?'<span class="read">'+ico('done',16)+' Read</span>':due(e)?'<span class="due">For you</span>':''}</span>
+ <summary><span class="release-title">${esc(e.title)}</span>
+ <span class="strip">${esc(e.product)} · ${date} ${alert?optTag(e.status):''}${isRead(e)?'<span class="read">'+ico('done',16)+' Read</span>':''}</span>
  </summary><div class="releasebody"><p>${esc(e.change)}</p><p class="fine">${esc(e.scope)}</p>
  <div class="testhint"><b>Try it</b><p>${esc(e.test)}</p></div>
  <div class="readlinks">${e.lessons.map(id=>`<a href="#play/${id}">${ico('play',14)}${esc(byID(id).title)}</a>`).join('')}
  ${e.probe?`<a href="#check/${e.probe}">${ico('lab',16)}${esc(probes[e.probe].name)}</a>`:''}</div>
- <div class="creditline"><div><a href="${esc(e.url)}" target="_blank" rel="noreferrer">Official source</a><span>Reviewed ${releaseDay(e.reviewed)}</span></div>
+ <div class="creditline"><div><a href="${esc(e.url)}" target="_blank" rel="noreferrer">Official source</a><span>${esc(e.category)} · Reviewed ${releaseDay(e.reviewed)}</span></div>
  <button class="btn glass small" data-act="readNote" data-id="${esc(e.id)}">${isRead(e)?'Mark unread':'Mark as read'}</button></div></div>
  </details>`
 }
 function lessonUpdate(m){
  const items=related(m.id);
- return `<div class="lesson-update"><div class="reviewbar">${optTag(latestStatus(m.id))}<span>${groupLabel(m.id)} · ${items.length?'Related changes':'Core review · Dec 11, 2026'}</span><button class="textbtn" data-act="legend">Labels</button></div>
- ${items.length?items.map(e=>reviewNote(e)).join(''):'<p class="fine">No specific product changes are linked to this mission.</p>'}</div>`
+ return `<div class="lesson-update"><div class="reviewbar">${items.length?'<h3>Related updates</h3>':optTag(latestStatus(m.id))+'<span>Core review · Dec 11, 2026</span>'}<button class="textbtn" data-act="legend">About reviews</button></div>
+ ${items.map(e=>reviewNote(e)).join('')}</div>`
 }
-function topicList(){
- const categories=[...new Set(activeEntries.map(e=>e.category))];
- return `<select id="topics" aria-label="Filter capability">${['All',...categories].map(t=>`<option value="${esc(t)}"${topicMode===t?' selected':''}>${t==='All'?'All capabilities':esc(t)}</option>`).join('')}</select>`
+const archivedEntries=orderedEntries.filter(e=>e.status==='Archived');
+function topicList(entries){
+ const categories=[...new Set(entries.map(e=>e.category))];
+ return `<select id="topics" aria-label="Filter by capability">${['All',...categories].map(t=>`<option value="${esc(t)}"${topicMode===t?' selected':''}>${t==='All'?'All capabilities':esc(t)}</option>`).join('')}</select>`
+}
+function feedEntries(){
+ const entries=feedMode==='history'?archivedEntries:feedMode==='mine'?backlog():activeEntries;
+ return topicMode==='All'?entries:entries.filter(e=>e.category===topicMode)
+}
+function feedFilters(){
+ const archive=feedMode==='history',mine=feedMode==='mine',entries=archive?archivedEntries:activeEntries;
+ if(!entries.length)return '';
+ const n=backlog().length;
+ // Don't offer a second view that would contain the entire list.
+ const showFilter=!archive&&(mine||n>0&&n<entries.length);
+ return `<div class="feedtools">${topicList(entries)}
+ ${showFilter?`<label class="mineonly"><input type="checkbox" id="mineOnly" ${mine?'checked':''}>Unread for completed missions</label>`:!archive&&n===entries.length?'<span class="allmatch">All updates match your completed missions.</span>':''}</div>`
 }
 function stream(){
- let pick=feedMode==='mine'?backlog():feedMode==='history'?orderedEntries.filter(e=>e.status==='Archived'):activeEntries;
- if(topicMode!=='All')pick=pick.filter(e=>e.category===topicMode);
- return `<div class="feedtools"><div class="feedtabs">${[['all','Latest'],['mine','For you'+(backlog().length?' · '+backlog().length:'')],['history','Archive']].map(([id,name])=>`<button class="filter" data-act="showFeed" data-id="${id}" aria-pressed="${id===feedMode}">${name}</button>`).join('')}</div>${topicList()}</div>
- <div class="listhead" aria-live="polite">${feedMode==='mine'?'Unread changes linked to completed missions. About one minute per note.':feedMode==='history'?'Historical notes stay here after a change has been superseded.':'Open a note for the scope, source and a quick experiment.'}</div>
- <div class="release-list">${pick.map((e,i)=>reviewNote(e,i===0)).join('')||`<div class="emptylog">${topicMode!=='All'?'No matching notes in this view.':feedMode==='mine'?count()?'You’re caught up on your completed missions.':'Finish a mission to get a personalized refresher.':'There are no archived notes yet.'}</div>`}</div>`
+ const pick=feedEntries();
+ const empty=topicMode!=='All'?'No matching updates. Try another capability.':feedMode==='mine'?count()?'You’re caught up on your completed missions.':'Finish a mission to see its unread updates here.':feedMode==='history'?'No archived updates yet.':'No updates yet.';
+ return `<div id="feedFilters">${feedFilters()}</div>
+ <div class="release-list">${pick.map(e=>reviewNote(e)).join('')||`<div class="emptylog">${empty}</div>`}</div>
+ <div class="visuallyhidden" role="status">${pick.length} ${pick.length===1?'update':'updates'}</div>`
 }
 function updates(mode){
- feedMode=mode==='for-you'?'mine':'all';topicMode='All';
+ feedMode=mode==='archive'?'history':['for-you','missions'].includes(mode)?'mine':'all';topicMode='All';
+ const archive=feedMode==='history';
  return `<section class="wrap subpage updates">
- <div class="eyebrow">${ico('spark',18)} Living curriculum</div><h1>What’s changed?</h1>
- <p class="lede">See what changed in AI apps, which lessons it affects and how to test the claim yourself.</p>
+ <div class="updates-head"><h1>${archive?'Update archive':'Recent updates'}</h1>
+ <a class="textbtn" href="${archive?'#updates':'#updates/archive'}">${ico('time',17)}${archive?'Recent updates':'Archive'}</a></div>
+ <p class="lede">${archive?'Older notes kept for reference.':'See what changed in AI apps and try a quick test in your own.'}</p>
  <div class="reviewgrid"><div class="stream" id="stream">${stream()}</div>
  <aside class="side">
  <div class="quizbox"><div class="quizart">${ico('lens',36)}</div><h2>True, false or <br>it depends?</h2><p id="quizRecord">${quizRecord()}</p><button class="btn primary" data-act="quiz">Check the claims</button></div>
  <div class="sourcecard"><h3>${snapshots?'Curriculum snapshot':'Weekly review'}</h3>
  <p>Last source check · ${releaseDay(reviewData.checked)}</p>
  ${stale()||reviewData.coverage.some(([,s])=>s!=='checked')?'<p class="warn">Coverage is incomplete or older than two weeks. Check the official sources before relying on these notes.</p>':''}
- <p>Release notes describe product changes. Test your own setup in <a href="#check">Model check</a>.</p>
- <button class="textbtn" data-act="legend">How reviews work</button></div>
- <div class="sourcecard"><h3>Lesson status</h3>${missions.map(m=>`<a class="lookup" href="#play/${m.id}"><span>${m.title}</span>${optTag(latestStatus(m.id))}</a>`).join('')}</div>
+ <p>Availability can vary by account. Check your setup in <a href="#check">Model check</a>.</p>
+ <button class="textbtn" data-act="legend">How reviews work</button>
+ <details class="lesson-status"><summary>Mission review status</summary>${missions.map(m=>`<a class="lookup" href="#play/${m.id}"><span>${m.title}</span>${optTag(latestStatus(m.id))}</a>`).join('')}</details></div>
  </aside></div></section>`
 }
 function handleUpdates(act,id,b){
@@ -113,24 +128,33 @@ function handleUpdates(act,id,b){
  if(act==='quiz'){openQuiz(true);return true}
  if(act==='verdict'){quizAnswers[quizStep]=+id;chime(+id===challengeBank[quizStep][1]?'good':'try');openQuiz();return true}
  if(act==='quizNext'){quizStep++;openQuiz();return true}
- if(act==='showFeed'){
-  feedMode=id;topicMode='All';
-  history.replaceState(null,'',id==='mine'?'#updates/for-you':'#updates');here=location.hash.slice(1);
-  $('#stream').innerHTML=stream();return true
- }
  if(act==='readNote'){
   const e=orderedEntries.find(r=>r.id===id);if(!e)return true;
+  const note=b.closest('details'),sibling=note.nextElementSibling||note.previousElementSibling;
   db.read??={};
   if(isRead(e))delete db.read[e.id];else db.read[e.id]=e.reviewed;
   save();header();chime('good');toast(isRead(e)?'Update marked as read':'Marked unread');
-  if(feedMode==='mine'&&$('#stream'))$('#stream').innerHTML=stream();
-  else {
-   b.closest('details').outerHTML=reviewNote(e,true);
-   const n=backlog().length,filterBtn=$('[data-act="showFeed"][data-id="mine"]');
-   if(filterBtn)filterBtn.textContent='For you'+(n?' · '+n:'');
+  if(feedMode==='mine'&&$('#stream')){
+   // Keep the state of the other disclosures while the read note leaves this view.
+   if(sibling){note.remove();sibling.querySelector('summary')?.focus({preventScroll:true})}
+   else {$('#stream').innerHTML=stream();$('#mineOnly')?.focus({preventScroll:true})}
+   const countLabel=$('#stream [role=status]'),left=feedEntries().length;
+   if(countLabel)countLabel.textContent=left+' unread '+(left===1?'update':'updates')
+  }else{
+   note.outerHTML=reviewNote(e,true);
+   if($('#feedFilters'))$('#feedFilters').innerHTML=feedFilters();
    document.getElementById('item-'+e.id)?.querySelector('button')?.focus({preventScroll:true})
   }return true
  }
  return false
 }
-document.addEventListener('change',e=>{if(e.target.id==='topics'){topicMode=e.target.value;$('#stream').innerHTML=stream();$('#topics').focus({preventScroll:true})}});
+document.addEventListener('change',e=>{
+ const name=e.target.id;
+ if(name==='topics')topicMode=e.target.value;
+ else if(name==='mineOnly'){
+  feedMode=e.target.checked?'mine':'all';
+  history.replaceState(null,'',e.target.checked?'#updates/missions':'#updates');here=location.hash.slice(1)
+ }else return;
+ $('#stream').innerHTML=stream();
+ (document.getElementById(name)||$('#topics'))?.focus({preventScroll:true})
+});

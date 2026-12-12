@@ -50,12 +50,11 @@ function bookmark(id){
 function card(m){
  const {id}=m,inProgress=db.trials[id]!==undefined;
  return `<article class="mission" data-module="${id}" style="--tone:${tones[id]}">
- <a href="#play/${id}" aria-label="${inProgress?'Resume ':finished(id)?'Review ':''}${m.title}, ${m.time} minutes">
+ <a href="#play/${id}" aria-label="${inProgress?'Resume ':finished(id)?'Review ':''}${m.title}. ${m.teaser} ${m.time} minutes">
  <div class="cover"><img class="painting" alt="" src="art/${id}.webp" width="552" height="309" ${missions.indexOf(m)>2?'loading="lazy"':''}>
  <div class="aurora">${sparkles(17)}${miniature(id)}</div>
  ${finished(id)||inProgress?`<span class="status">${ico(inProgress?'play':'check',16)}${inProgress?'In progress':'Complete'}</span>`:''}</div>
- <div class="cardtext"><div class="meta"><span>${ico(['','planet','lens','case'][m.topic],17)}${topics[m.topic]}</span><span>${ico('time',15)}${m.time} min</span></div>
- <h3>${m.title}</h3><p>${m.teaser}</p></div></a>${bookmark(id)}
+ <div class="cardtext"><h3>${m.title}</h3><p>${m.teaser}</p></div></a>${bookmark(id)}
  <button class="view-object" data-act="inspect" data-id="${id}" aria-label="View ${esc(m.title)} in 3D" title="View in 3D">${cubeIcon}3D</button></article>`
 }
 function filters(){return topics.map((t,i)=>`<button class="filter" data-act="filter" data-id="${i}" aria-pressed="${filter===i}"><span>${t}</span><span class="shorttopic">${['All','Concepts','Checks','Daily tasks'][i]}</span></button>`).join('')}
@@ -119,7 +118,7 @@ function about(){
 function render(){
  const raw=location.hash.slice(1),last=here;
  if(raw==='main'){ $('#main').focus();return}
- here=/^(explore|saved|workshop|updates(\/for-you)?|check(\/(search|past|file))?)$/.test(raw)||(/^play\/[a-z]+$/.test(raw)&&byID(raw.slice(5)))?raw:'explore';
+ here=/^(explore|saved|workshop|updates(\/(for-you|missions|archive))?|check(\/(search|past|file))?)$/.test(raw)||(/^play\/[a-z]+$/.test(raw)&&byID(raw.slice(5)))?raw:'explore';
  if($('#sheet').open)$('#sheet').close();
  if(last==='workshop'&&here!=='workshop')engine=null;
  const lab=here.startsWith('play/');
@@ -128,7 +127,7 @@ function render(){
  header();footer();
  if(lab){startLab(here.slice(5));chime('open')}
  else{
-  document.title=(here.startsWith('updates')?'Updates':here==='workshop'?'Word engine':here.startsWith('check')?'Model check':here==='saved'?'Saved missions':'AI playground')+' · AI Learning Room';
+  document.title=(here.startsWith('updates')?(here==='updates/archive'?'Update archive':'Recent updates'):here==='workshop'?'Word engine':here.startsWith('check')?'Model check':here==='saved'?'Saved missions':'AI playground')+' · AI Learning Room';
   $('#main').innerHTML=here.startsWith('updates')?updates(here.split('/')[1]):here==='workshop'?workshop():here==='saved'?saved():here.startsWith('check')?checks(here.split('/')[1]):explore();
  }
  $('#main').focus({preventScroll:true});window.scrollTo(0,last.startsWith('play/')&&here===returnTo?returnY:0)

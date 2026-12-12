@@ -42,4 +42,4 @@ Open [the current snapshot](../docs/review-data.js). The file contains a single 
 | email | Inbox rescue |
 | plan | Clear the clutter |
 
-**For you** shows unread active notes linked to completed missions. It estimates one minute per note. A mission with unresolved evidence carries the review flag. Others use the most recent linked note or the core reference review when there are no changes. If core teaching content changes, update the references and core review date in the interface along with the relevant lesson.
+**Recent updates** displays active notes in date order. The optional **Unread for completed missions** filter uses local progress and read status. When every active note matches, the main list already includes all of them. The archive stays separate. A mission with unresolved evidence carries the review flag. Others use the most recent linked note or the core reference review when there are no changes. If core teaching content changes, update the references and core review date in the interface along with the relevant lesson.

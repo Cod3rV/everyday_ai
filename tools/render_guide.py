@@ -166,22 +166,22 @@ lines(['Finish a mission to earn a keepsake. Open your flight log from the missi
 end(1)
 # 2. Guided experiment
 begin(2,'The prediction game','HOW AI WORKS   /   THE PREDICTION GAME')
-title('Can you make the sky turn gold?',107)
-lines(['The model counts how often each word finishes “The sky turns ___.” Every example',
-       'adds one vote. The intro adds eight gold examples. Can you make gold lead with six?'],left,132,12.35,17)
+title('Can you make gold the top prediction?',107)
+lines(['This tiny model learns by counting the endings of sentences like “The sky turns pink.”',
+       'The more often it sees an ending, the more likely it is to predict that word next.'],left,132,12.35,17)
 gradient(42,171,528,174,'#11112F','#211B47',12)
 countrow(192,[3,6,1],('BEFORE','10 examples'),'10%')
 rule(248,61,551,'#44426C')
 countrow(267,[3,6,7],('AFTER SIX MORE GOLD EXAMPLES','16 examples'),'43.75%')
-string('Each bead represents one example. The game rounds 43.75% to 43.8% on screen.',61,332,10.5,'Body','#CCCBE6')
-step(1,374,'Choose blue.','Six of the ten examples end in blue. Gold appears just once.')
-step(2,419,'Make gold the favorite.','Select the plus sign beside gold six times. Gold leads with 7 of 16 votes.')
-step(3,464,'Change the temperature.','Move the slider above 1.0. Select “Draw 30 endings” twice and compare the results.')
+string('Each bead is one sentence. The intro film adds eight gold sentences, bringing gold to 9 of 18.',61,332,10.5,'Body','#CCCBE6')
+step(1,374,'Pick blue.','Six sentences say “The sky turns blue.” Three end in pink and one ends in gold.')
+step(2,419,'Select + next to gold six times.','Each tap adds “The sky turns gold.” Now 7 of 16 sentences end in gold and 6 end in blue.')
+step(3,464,'Choose “Draw 30 endings.”','Compare “Model chance” with “This round” for gold. Draw again and see what changes.')
 rect(42,501,528,88,pale,10)
-string('Why the two draws can differ',58,523,13.25,'Strong',purple)
-lines(['Each draw is random. A higher temperature evens out the chances, so gold can lose',
-       'a round. This model counts words. During training, large language models learn',
-       'patterns across tokens, which can be words, parts of words or punctuation.'],58,542,11.6,15.5,maxwidth=498)
+string('Why does gold’s chance stay the same?',58,523,13.25,'Strong',purple)
+lines(['Drawing leaves the examples unchanged, so gold has a 43.75% chance on each draw.',
+       'The results vary at random. If gold comes up 14 times out of 30, “This round” shows 46.67%.',
+       'After your first round, you can raise the temperature to make the odds more even.'],58,542,11.6,15.5,maxwidth=498)
 title('Choose your next mission',617,18.6)
 for i,(a,b) in enumerate([('How AI works','Context is everything   ·   A map of meaning'),
     ('Reality checks','Spot the hallucination   ·   Did AI really do it?   ·   How did it remember?'),

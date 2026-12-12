@@ -1,12 +1,14 @@
 'use strict';
 let active,trial,challenge;
-const words=['pink','blue','gold'],colors=['#ff9dc9','#80bcff','#ffc76a'];
-const fresh=()=>({step:0,choice:-1,n:[3,6,1],temp:1,draws:[],pos:[30,38],window:2,clue:0,shifted:false});
+const words=['pink','blue','gold'];
+const fresh=()=>({step:0,choice:-1,n:[3,6,1],temp:1,draws:[],pos:[30,38],window:2,sampled:false});
 function startLab(id,restart=false){
  if(playFromStart===id){restart=true;playFromStart=null}
  active=byID(id);trial=restart?fresh():(db.trials[id]||fresh());
  document.title=active.title+' · AI Learning Room';
  if(finished(id)&&!db.trials[id]&&!restart)trial.step=3;
+ // An earlier edition let learners edit every count. Keep valid experiments.
+ if(id==='predict' && trial.draws?.length)trial.sampled=true;
  if(restart)record();
  viewLab();
 }
@@ -14,39 +16,42 @@ function record(){db.last=active.id;db.trials[active.id]=trial;save()}
 function viewLab(){
  const m=active,t=trial,s=t.step,end=s===3;
  if(!end)challenge=describe(m,t);
- $('#main').innerHTML=`<div class="labpage" style="--tone:${tones[m.id]}">
- <div class="bridge"><div class="bridgein"><button data-act="leave" class="iconbtn exit" aria-label="Exit mission">${ico('close',24)}</button><span class="minititle">${m.title}</span>
+ $('#main').innerHTML=`<div class="labpage learning" style="--tone:${tones[m.id]}">
+ <div class="bridge"><div class="bridgein"><button data-act="leave" class="iconbtn exit" aria-label="Exit mission">${ico('close',24)}</button>
+ ${end?'':`<div class="stepbar"><span>Step ${s+1} of 3</span><div class="steps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<s?'filled':i===s?'current':''}"></i>`).join('')}</div></div>`}
  <div class="labicons">${paletteSwitch()}${soundButton()}${bookmark(m.id)}</div></div></div>
  <div class="labwrap">
- ${end?summary(m):`
- <div class="stepbar"><div class="steps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<s?'filled':i===s?'current':''}"></i>`).join('')}</div>Step ${s+1} of 3</div>
- <div class="labgrid">
- <div class="demobox"><div class="demotop window3d"><img class="demopaint" alt="" src="art/${m.id}.webp">${sparkles(15)}<span>${challenge.label}</span><button class="mini-btn" data-act="inspect" data-id="${m.id}" aria-label="View ${esc(m.title)} in 3D">${miniature(m.id)}<i>${cubeIcon}3D</i></button></div><div class="demobody">${challenge.scene}</div></div>
- <section class="question" aria-labelledby="question"><h1 id="question" tabindex="-1">${challenge.title}</h1><p>${challenge.desc||''}</p>
+ ${end?summary(m):`<section class="demobox lesson" aria-labelledby="question">
+ <header class="lessonhead"><h1 id="question" tabindex="-1">${challenge.title}</h1>
+ <button class="mini-btn" data-act="inspect" data-id="${m.id}" aria-label="View ${esc(m.title)} in 3D">${miniature(m.id)}<i>${cubeIcon}3D</i></button></header>
+ <p class="setup">${challenge.desc}</p>
+ <div class="evidence">${challenge.scene}</div>
+ ${challenge.ask?`<h2 class="ask">${challenge.ask}</h2>`:''}
  <div id="responses">${answers()}</div>
- </section></div>
- <div class="trail">${s>0?`<button data-act="back" class="textbtn muted">Previous step</button>`:`<button data-act="leave" class="textbtn muted">Exit mission</button>`}<span>${ico('lab',16)} ${challenge.kind||'Guided simulation'}</span></div>`}
+ </section>
+ ${s?`<button data-act="back" class="textbtn muted previous">Previous step</button>`:''}`}
  </div></div>`;
  if(!end)syncDemo();
 }
 function answers(){
  const c=challenge,t=trial,answered=t.choice!==-1;
  const right=c.test?c.test():c.good===t.choice;
- const feedback=right?c.why:answered?(c.hints?.[t.choice]||c.retry):'';
- return `${c.options?`<div class="choices">${c.options.map((q,i)=>`<button class="answer ${t.choice===i?right?'yes':'no':''}" data-act="choose" data-id="${i}" aria-pressed="${i===t.choice}" ${right&&t.choice!==i?'disabled':''}><span class="letter">${t.choice===i?ico(right?'done':'close',18):'ABC'[i]}</span><span>${q}</span></button>`).join('')}</div>`:''}
- <div class="feedback" aria-live="polite">${feedback?`<div class="explain ${right?'yes':'no'}"><b>${right?(c.win||'That’s right.'):'Try again.'}</b> ${feedback}</div>`:c.help?`<div class="goal">${ico('target',20)}<span>${c.help}</span></div>`:''}</div>
- ${right||!c.options?`<button data-act="continue" class="btn primary next" ${right?'':'disabled'}>${t.step===2?'Finish mission':'Continue'}</button>`:''}`
+ const feedback=c.reportInScene?null:right?(typeof c.why==='function'?c.why():c.why):answered?(c.hints?.[t.choice]||c.retry):'';
+ const prompt=active.steps&&right?[active.base,...active.steps.slice(0,t.step+1).map(q=>q.options[q.good])].join(' '):'';
+ return `${c.options?`<div class="choices">${c.options.map((q,i)=>`<button class="answer${c.sentence?' ending-choice':''} ${t.choice===i?right?'yes':'no':''}" data-act="choose" data-id="${i}" aria-pressed="${i===t.choice}" ${right&&t.choice!==i?'disabled':''}><span class="letter" aria-hidden="true">${t.choice===i?ico(right?'done':'close',18):'ABC'[i]}</span>${c.sentence?sentenceOption(i):`<span>${q}</span>`}</button>`).join('')}</div>`:''}
+ <div class="feedback" role="status">${feedback?`<div class="explain ${right?'yes':'no'}">${!right?'<b>Try again.</b> ':c.win?`<b>${c.win}</b> `:''}${feedback}</div>`:''}
+ ${prompt?`<details class="built"><summary>See your updated prompt</summary><p>${prompt}</p></details>`:''}</div>
+ ${right?`<button data-act="continue" class="btn primary next">${c.next||(t.step===2?'Finish mission':'Continue')}</button>`:''}`
 }
-const item=(label,msg)=>`<div class="smallhead">${label}</div><div class="note">${msg}</div>`;
-const quote=msg=>`<div class="quote">“${msg}”</div>`;
-const sentence=`<div class="sentence">The sky turns <span>___</span></div>`;
+const item=(label,msg)=>`<div class="record"><strong>${label}</strong><div>${msg}</div></div>`;
 function describe(m,t){
  const s=t.step;
  if(m.steps){
   const q=m.steps[s];
-  return {...q,label:'Prompt workshop',kind:'Written examples',title:q.question,desc:'Pick one line to add to your prompt.',
-   scene:`<p class="situation">${m.situation}</p><div class="smallhead">Your prompt so far</div><div class="note prompt">${m.base} ${m.steps.slice(0,s).map(a=>a.options[a.good]).join(' ')} <span id="addition"></span></div>`,
-   win:'Good addition.',retry:[
+  const built=[m.base,...m.steps.slice(0,s).map(a=>a.options[a.good])].join(' ');
+  return {...q,ask:q.question,
+   scene:s?`<details class="built"><summary>Your prompt so far</summary><p>${built}</p></details>`:item('Your starting prompt',m.base),
+   win:'Added.',retry:[
     ['A pantry staple might be missing. Name what you can use.','Check exactly which ingredients you have.','Fresh vegetables could mean a shopping trip. Name the ones you have.'],
     ['Jo still needs a clear answer. Tell the model what you decided.','A packed calendar leaves room to negotiate. Give a clear decision.','Name your decision.'],
     ['Look for the details you can add up.','How long does each task take?','A total alone won’t tell you which task can wait.']
@@ -54,67 +59,81 @@ function describe(m,t){
    hints:s>0?m.id==='dinner'?(s===1?['Simple can still take an hour. Specify the limits.','Quick is relative. How many minutes and pans do you have?']:['','You need a sequence to follow at the stove.','Pick a single recipe with a sequence you can follow.']):m.id==='email'?(s===1?['','This could suggest another date.','An open-ended follow-up is still a promise.']:['Keep it brief and friendly.','','You want one reply with two sentences.']):(s===1?['The quickest task isn’t the agenda.','','The longest task is the one that can wait.']:['A checklist can hide a time conflict.','A ranking doesn’t show the minutes.']):null}
  }
  if(m.id==='predict'){
-  if(!s)return {label:'Tiny word model',kind:'Count-based model',title:'Which ending is most likely?',desc:'This tiny model learns by counting. It saw the same sentence start ten times. Pick its most common ending.',
-   scene:sentence+`<div class="smallhead">Ten training examples</div><div class="tokens">${[1,0,1,2,0,1,1,0,1,1].map(i=>`<span style="--token:${colors[i]}">${words[i]}</span>`).join('')}</div><p class="fine">Each tile completes one example. Here, a whole word counts as one token.</p>`,
-   options:['pink','blue','gold'],good:1,why:'Six of ten examples end in “blue,” so it gets 60% here. The model can still pick a less common ending.',
-   hints:['Count the pink tiles. Three out of ten makes pink the runner-up.','','Gold appears once. Which color shows up most often?']}
-  if(s===1)return {label:'Training examples',kind:'Count-based model',title:'Make gold the favorite',desc:'Use the plus and minus buttons to change the training set. Each example adds one vote for an ending.',
-   scene:sentence+bars(true)+`<div class="rowline"><span id="total"></span><button class="textbtn" data-act="reset-counts">Reset counts</button></div>`,
-   test:()=>t.n[2]>Math.max(t.n[0],t.n[1]),help:'Gold needs more examples than either other color. A tie won’t do.',win:'Gold leads!',why:'You changed the training data and the prediction changed with it. The sky outside stayed exactly the same.'}
-  return {label:'Sampling studio',kind:'Weighted random draws',title:'Turn up the temperature',desc:'Move the slider above 1.0 and draw 30 endings. The model starts with the same phrase each time.',
-   scene:bars(false)+`<div class="rowline"><label for="temp">Temperature</label><b id="tempLabel"></b></div><input type="range" min="0.3" max="2" step="0.1" value="${t.temp}" id="temp"><div class="rowline ends"><span>More predictable</span><span>More varied</span></div>
-   <button class="btn glass draw" data-act="draw">${ico('dice',19)}Draw 30 endings</button><div id="draws" aria-live="polite"></div>`,
-   test:()=>t.temp>1&&t.draws.length===30,help:'A higher temperature spreads probability more evenly. A small sample may still surprise you.',
-   win:'Same training, new mix.',why:'Temperature changes how we sample. Gold still leads. The gap between the most and least likely words narrows. That says nothing about which answer is true.'}
+  if(!s)return {title:'Train a model to predict a word',
+   desc:'We wrote 10 sentences. This tiny model learns to predict the last word by counting how often each ending appears.',
+   scene:'<h2 class="ask">Pick the ending the model is most likely to use.</h2>',
+   options:words,good:1,sentence:true,next:'Change the examples',
+   why:'Six of the 10 sentences end in blue. That gives blue a <strong>60% chance</strong> on each try.',
+   hints:['Pink appears 3 times. Which ending appears more often?','','Gold appears once. Look for the ending with the highest count.']}
+  if(s===1)return {title:'Make gold the favorite',
+   desc:'Use <b>+ Add gold</b> to give the model another copy of “The sky turns gold.” Keep going until gold takes the lead.',
+   scene:resultsTable(t,true)+`<div class="rowline revise"><span id="total"></span><button class="textbtn" data-act="reset-counts">Reset counts</button></div>
+    <div class="alter"><div class="countctrl"><button class="iconbtn" data-act="subtract" data-id="2" aria-label="Remove one gold example">${ico('minus',19)}</button><button class="btn glass add-gold" data-act="add" data-id="2">${ico('plus',19)} Add gold</button></div><div id="lead" role="status"></div></div>`,
+   test:()=>goldLeads(t),next:'Try the model',
+   why:()=>`Now ${t.n[2]} of ${totalOf(t)} sentences end in gold. Changing the training examples changed the model’s prediction.`}
+  return {title:'Will the model always pick gold?',
+   desc:'Each roll finishes “The sky turns” 30 times. The model’s chances stay the same, but the results can vary.',
+   scene:resultsTable(t,false)+`<div id="draws"></div><div class="observations" role="status"></div>
+    <button class="btn primary draw" data-act="draw">${ico('dice',19)}<span id="drawLabel">Draw 30 endings</span></button>
+    <details class="tune" ${t.sampled||t.draws.length?'':'hidden'} ${t.temp!==1?'open':''}><summary>What does temperature change?</summary>
+    <p>Rolling again keeps the same chances. Moving this slider changes them. Below 1, common endings become more likely. Above 1, the odds even out.</p>
+    <div class="rowline"><label for="temp">Temperature</label><b id="tempLabel"></b></div><input type="range" min="0.3" max="2" step="0.1" value="${t.temp}" id="temp"></details>`,
+   reportInScene:true,test:()=>t.draws.length===30,why:()=>sampleSummary(t)}
  }
  if(m.id==='context'){
   const bank='“We stopped by the bank.”';
-  if(!s)return {label:'One sentence',title:'Which bank?',desc:'Use only these words. What can you tell for sure?',scene:`<div class="bigquote">${bank}</div>`,options:['They stopped near a river.','They visited a financial institution.','Either meaning could fit.'],good:2,why:'Both readings fit. Context gives a language model clues about which meaning is more likely.',retry:'Can you rule out the other meaning from this sentence alone?'}
-  if(s===1)return {label:'Context switch',title:'Change the scene',desc:'Choose a clue that points to a riverbank. The original sentence stays exactly the same.',
-   scene:`<div class="smallhead">Earlier sentence</div><div class="quote" id="clue">${t.choice===-1?'Pick a clue to put it here.':contextClues[t.choice]}</div><div class="bigquote">${bank}</div>`,
-   options:contextClues,good:1,why:'The canoe makes the river reading much more likely. The model can adjust to a clue in this conversation without any new training.',hints:['A check suggests money. Look for a clue about water.','','A time of day fits either meaning.']}
-  return {label:'Context window',title:'Bring the missing clue back',desc:'Our toy assistant only sees the last few messages. Widen the window until it can see where to meet.',
-   scene:`<div class="messages">${['Let’s meet at Willow Bridge.','We can bring the canoe.','I’ll be there at noon.','Where are we meeting?'].map((x,i)=>`<div data-message="${i}">${x}</div>`).join('')}</div>
-   <div class="rowline"><label for="windowSize">Visible messages</label><b id="winLabel"></b></div><input type="range" min="1" max="4" step="1" value="${t.window}" id="windowSize"><p class="fine" id="where" aria-live="polite"></p>`,
-   test:()=>t.window===4,help:'Only the bright messages are available to the toy assistant.',win:'Willow Bridge is in view.',why:'A context window limits the information available at once. Real systems usually measure it in tokens. Repeating an important detail can help.'}
+  if(!s)return {title:'Interpret the word “bank”',desc:'You ask an AI assistant what “bank” means. It has just one sentence to go on.',scene:`<div class="quote">${bank}</div>`,ask:'What can it tell for sure?',options:['They stopped near a river.','They visited a financial institution.','Either meaning could fit.'],good:2,why:'The sentence leaves both possibilities open. Let’s give the assistant one more clue.',retry:'Can you rule out the other meaning from this sentence alone?'}
+  if(s===1)return {title:'Give the assistant a clue',desc:'Keep the sentence the same. This time you can add a line just before it.',
+   scene:`<div class="quote">${bank}</div>`,ask:'Which earlier line points to a riverbank?',
+   options:contextClues,good:1,why:'A canoe makes a riverbank more likely. The assistant can use that extra context without any new training.',hints:['A check suggests money. Look for a clue about water.','','A time of day fits either meaning.']}
+  return {title:'Bring the canoe back into view',desc:'Our assistant only sees the latest messages. Widen its view with the slider until it can use the canoe clue again.',
+   scene:`<div class="messages">${[contextClues[1],'We stopped by the bank.','It was almost noon.','What kind of bank was it?'].map((x,i)=>`<div data-message="${i}"><span>${x}</span><small></small></div>`).join('')}</div>
+   <div class="rowline"><label for="windowSize">Messages the assistant sees</label><b id="winLabel"></b></div><input type="range" min="1" max="4" step="1" value="${t.window}" id="windowSize">`,
+   test:()=>t.window===4,why:'The canoe is back. The information a model can use at once fits inside its context window. If a detail drops out, repeating it can help.'}
  }
  if(m.id==='proof'){
   const claims=['The launch review is on Thursday.','Room 4 is confirmed.','The review starts at 3 pm.'];
-  return {label:'Evidence desk',kind:'Fictional source',title:'How does the claim hold up?',desc:'Compare the assistant’s claim with the original note. Leave any gaps open.',scene:item('Original note','“The launch review is on Friday at 3 pm. I’ve requested Room 4 and I’m waiting to hear back.”')+`<div class="smallhead">Assistant’s claim</div>`+quote(claims[s]),
-   options:['Supported by the note','Contradicted by the note','Unknown from this note'],good:[1,2,0][s],
-   why:['The note says “Friday.” Thursday directly conflicts with that evidence.','“Requested” leaves the outcome open. The booking might go through, but this note can’t confirm it.','“Friday at 3 pm” directly supports this. A careful summary says the room is still pending.'][s],
-   retry:['Look at the named day. Is it different, or simply missing?','A request could be accepted or declined. Do we know the outcome?','Check the exact time in the first sentence.'][s]}
+  return {title:['Check the meeting date','Check the room booking','Verify the start time'][s],
+   desc:['An AI summary is about to go to your team. Compare its first claim with the original note before you send it.','Next, check what the summary says about the room.','One last detail before you send the summary.'][s],
+   scene:item('Organizer’s note','“The launch review is on Friday at 3 pm. I’ve requested Room 4 and I’m waiting to hear back.”')+item('AI summary',claims[s]),
+   ask:'What does the note tell you about this claim?',
+   options:['The note supports it.','The note contradicts it.','The note leaves it open.'],good:[1,2,0][s],
+   why:['The organizer wrote Friday. Thursday directly conflicts with the note.','The organizer requested Room 4. We still need a reply to know if it’s booked.','The note gives the exact time, so you can safely keep 3 pm in the summary.'][s],
+   retry:['Look at the named day. Does it match?','A request could be accepted or declined. Do we know the outcome?','Check the exact time in the first sentence.'][s]}
  }
  if(m.id==='map'){
-  if(!s)return {label:'Activity map',kind:'Hand-placed vectors',title:'Find your nearest match',desc:'We gave each activity two numbers for energy and group size. Your request is the white star. Which dot sits closest?',
-   scene:mapGraph()+'<p class="fine">You want a quiet activity with a friend. The numbers are illustrative.</p>',
-   options:['A dance party','A café chat','A solo run'],good:1,why:'Your request and the café chat sit close together on both axes. A simple search can rank items by distance between vectors.',retry:'The white star is in the low-energy, small-group corner. Which dot is next to it?'}
-  if(s===1)return {label:'Activity map',kind:'Live distance calculation',title:'Move the recommendation',desc:'Adjust the two sliders to make a dance party the closest match. The line follows the shortest distance.',
+  if(!s)return {title:'Find an activity for two',desc:'You want a quiet outing with a friend. This recommendation tool puts your request (✦) and three activities on a map by energy and group size.',
+   scene:mapGraph(),ask:'Which activity is closest to your star?',
+   options:['A dance party','A café chat','A solo run'],good:1,why:'The café is close to your request on both axes. The tool uses that distance to rank the options.',retry:'Look in the low-energy, small-group corner. Which dot is next to the star?'}
+  if(s===1)return {title:'Get a different recommendation',desc:'Now you want a lively evening with a crowd. Move the sliders until the star is closest to Party.',
    scene:mapGraph()+['Energy','Group size'].map((v,i)=>`<div class="rowline"><label for="pos${i}">${v}</label><b id="val${i}"></b></div><input type="range" id="pos${i}" min="0" max="100" step="1" value="${t.pos[i]}">`).join('')+`<div class="nearest" id="nearest" aria-live="polite"></div>`,
-   test:()=>nearest(t.pos).index===0&&nearest(t.pos).unique,help:'A dance party is high energy with a big group.',win:'You moved the match.',why:'The search picks the smallest straight-line distance in this toy map. Real systems often compare learned vectors with many more dimensions.'}
-  return {label:'A missing dimension',kind:'Illustrative example',title:'What did the map miss?',desc:'The best match is a dance party, but you only have $5. Can this map guarantee an affordable activity?',
-   scene:item('What the map knows','Energy level and group size')+item('Your new constraint','Stay within a $5 budget.'),
-   options:['Yes, the nearest dot fits everything.','Yes, if I turn down the energy.','No, I need price information.'],good:2,why:'Similarity depends on what a representation captures. You could filter activities by price before picking a match.',retry:'Look at the two numbers. Does either one tell you the cost?'}
+   test:()=>nearest(t.pos).index===0&&nearest(t.pos).unique,why:'Changing the two numbers moved your star. The tool recommends the activity with the shortest straight-line distance to it.'}
+  return {title:'Check the price',desc:'You have $5 to spend and the tool has recommended a party.',
+   scene:item('What the tool compared','Energy and group size'),
+   ask:'Can the map tell you if the party fits your budget?',
+   options:['Yes, the nearest dot fits everything.','Yes, if I turn down the energy.','No, I need price information.'],good:2,why:'A close match only reflects the features the tool used. You could filter activities by price before comparing distances.',retry:'Look at the two features. Does either tell you the cost?'}
  }
  if(m.id==='tools'){
-  const actions=['The assistant drafts a booking request.','The app sends the request and the studio replies.','The studio sends a new receipt.'];
-  return {label:'Booking simulator',kind:'Fictional booking',title:['Is the class booked?','Did the request succeed?','What can you confirm?'][s],desc:'Follow the evidence for a Saturday pottery class. '+actions[s],
-   scene:item('Your request','“Book one place for Saturday at 10 am.”')+item(['Draft in chat','Booking tool response','Studio record'][s],['“I’d love to reserve one spot for Saturday at 10 am.”','Request received. Waiting list only. No seat assigned.','Reservation K42 · Confirmed<br>Saturday, 10 am · 1 seat<br>Payment due on arrival.'][s]),
-   options:[['Yes, the draft names a time.','There’s only a draft so far.','No, the class is full.'],['You’re on the waiting list.','A seat is confirmed.','No request reached the studio.'],['The class has been paid for.','Payment failed.','One seat is booked. Payment is due.']][s],good:[1,0,2][s],
-   why:['A draft alone doesn’t show that a booking tool ran.','The tool ran and reported a waitlist. A successful request can still leave your real goal unmet.','The record confirms one seat and says when payment is due. Check both the status and the details.'][s],
-   retry:['Look for evidence that the request reached the studio.','Read the status after “Request received.”','Does the receipt show a completed payment, or a payment still due?'][s]}
+  return {title:['Book a pottery class','Read the studio’s reply','Check the reservation'][s],
+   desc:['You asked an AI assistant to book a Saturday pottery class at 10 am. This is what you see.','This time, the app sent your request. Here’s what came back.','A spot opens up. Before you head to the studio, check what’s still due.'][s],
+   scene:item(['Draft in chat','Reply from the booking tool','Studio record'][s],['“I’d love to reserve one spot for Saturday at 10 am.”','Request received. Waiting list only. No seat assigned.','Reservation K42 · Confirmed<br>Saturday, 10 am · 1 seat<br>Payment due on arrival.'][s]),
+   ask:['Is your seat booked?','Do you have a seat yet?','What can you confirm?'][s],
+   options:[['A seat is booked for 10 am.','There’s only a draft so far.','The class is full.'],['You’re on the waiting list.','A seat is confirmed.','No request reached the studio.'],['The class has been paid for.','Payment failed.','One seat is booked. Payment is due.']][s],good:[1,0,2][s],
+   why:['Writing a request is only the first step. You still need evidence that the app sent it.','The studio received the request and put you on a waiting list. You still need a confirmed reservation.','The record confirms one seat and says to pay on arrival. Both details matter.'][s],
+   retry:['Look for evidence that the request reached the studio.','Read the status after “Request received.”','Does the record show a completed payment, or a payment still due?'][s]}
  }
  if(m.id==='memory'){
-  return {label:'Memory lab',kind:'Illustrative example',title:['How did it know?','What crossed chats?','What changed the model?'][s],
-   desc:['You told the assistant your favorite color one message ago. Which source is enough to explain this reply?','You started a fresh chat. In this example you can see the information the app supplied.','The team wants a model to follow a new writing style. Which action updates the model’s internal weights?'][s],
+  return {title:['Trace a color suggestion','Teal in a brand-new chat','Teach a model the pattern'][s],
+   desc:['An assistant suggests your favorite color. Check what it could learn from the conversation alone.','You start over. Here’s everything the app sends to the model and the reply it gets back.','A team wants its assistant to suggest each person’s favorite color. It collects sample conversations for training.'][s],
    scene:[
-    item('This chat','You · My favorite color is teal.<br>You · Pick a color for my journal.')+quote('How about teal?'),
-    item('App adds a saved preference','Favorite color · teal')+item('New chat','You · Pick a color for my journal.')+quote('Try teal.'),
-    item('Training examples','Several hundred short, friendly replies paired with the messages they answer.')+item('Goal','Adjust the internal numbers, or weights, that shape its predictions.')
+    item('You','My favorite color is teal. Pick a color for my journal.')+item('Assistant','How about teal?'),
+    item('Saved preference','Favorite color · teal')+item('You','Pick a color for my journal.')+item('Assistant','Try teal.'),
+    item('Example 1','“I like teal. Pick a journal.” → “Try a teal journal.”')+item('Example 2','“I love red. Pick a pen.” → “Try a red pen.”')
    ][s],
-   options:[['The current conversation','A newly trained model is required','It must have looked online'],['The model necessarily retrained','A stored preference supplied by the app','A search of public webpages'],['Paste a style guide into a chat','Save a style preference','Fine-tune the model on the examples']][s],good:s,
-   why:['The detail is already in the conversation. We have no evidence that it was stored for later.','A product can pass saved information into a new chat. The response alone wouldn’t prove how this happened.','Fine-tuning is additional training that updates parameters. Prompting can also guide writing style without changing weights.'][s],
-   retry:['Look for a source that’s already present.','Which detail did the app explicitly add?','A prompt and a preference can guide a reply. Which action actually trains the model?'][s]}
+   ask:['Where did it get teal?','Which source explains the suggestion this time?','Which action changes the model’s internal numbers, called weights?'][s],
+   options:[['The current conversation','The model had to retrain','It had to look online'],['The model had to retrain','The app supplied a stored preference','A search of public webpages'],['Paste the examples into a chat','Save teal as a preference','Fine-tune the model on the examples']][s],good:s,
+   why:['Teal was already in the conversation. This reply alone can’t tell you if the app saved it for later.','The app provided the detail again. The model could use it without any new training.','Fine-tuning trains a model further by adjusting weights. A chat message or a saved preference can steer a reply without that update.'][s],
+   retry:['Look at what you already told the assistant.','Which detail did the app explicitly add?','Which choice is a training process?'][s]}
  }
 }
 const contextClues=['I had a check to deposit.','We paddled the canoe to shore.','It was almost noon.'];
@@ -122,10 +141,48 @@ function odds(n,temp){
  const scores=n.map(x=>x**(1/temp)),total=scores.reduce((a,b)=>a+b,0);
  return scores.map(s=>s/total)
 }
-function bars(editable){
- return `<div class="bars">${words.map((w,i)=>`<div class="barrow" style="--token:${colors[i]}">
- <div class="bartitle"><b>${w}</b>${editable?`<div class="countctrl"><button class="iconbtn" data-act="subtract" data-id="${i}" aria-label="Remove one ${w} example">${ico('minus',17)}</button><strong id="num${i}"></strong><button class="iconbtn" data-act="add" data-id="${i}" aria-label="Add one ${w} example">${ico('plus',17)}</button></div>`:''}<span id="percent${i}"></span></div>
- <div class="bar"><i id="fill${i}"></i></div></div>`).join('')}</div>`
+const totalOf=t=>t.n.reduce((a,b)=>a+b,0);
+const goldLimit=t=>Math.max(20,1+t.n[0],1+t.n[1]);
+const goldLeads=t=>t.n[2]>Math.max(t.n[0],t.n[1]);
+const percent=v=>v>0&&v<.0001?'&lt;0.01%':+(100*v).toFixed(2)+'%';
+const example=i=>`<span class="word w${i}">The sky turns <strong>${words[i]}.</strong></span>`;
+function sentenceOption(i){
+ const count=trial.n[i];
+ return `${example(i)}<span class="tally" aria-hidden="true">${Array.from({length:count},()=>`<i class="dot${i}"></i>`).join('')}</span><span class="times">${count} ${count===1?'time':'times'}</span>`
+}
+function resultsTable(t,editing){
+ if(editing)return `<table class="endings">
+  <thead><tr><th scope="col">Training sentence</th><th scope="col">Count</th><th scope="col">Chance</th></tr></thead>
+  <tbody>${words.map((w,i)=>`<tr><th scope="row">${example(i)}<span class="probbar" aria-hidden="true"><i id="fill${i}" class="dot${i}"></i></span></th>
+   <td id="num${i}"></td><td id="percent${i}"></td></tr>`).join('')}</tbody></table>`
+ return `<table class="roll-table">
+  <thead><tr><th scope="col">Ending</th><th scope="col">Model chance</th><th scope="col">This round</th></tr></thead>
+  <tbody>${words.map((w,i)=>`<tr>
+   <th scope="row"><span class="word w${i}"><i class="dot${i}" aria-hidden="true"></i><strong>${w}</strong></span></th>
+   <td><span id="percent${i}"></span><div class="probbar" aria-hidden="true"><i id="fill${i}" class="dot${i}"></i></div></td>
+   <td id="observed${i}"></td>
+  </tr>`).join('')}</tbody></table>`
+}
+const wordCount=(draws,i)=>draws.filter(d=>d===i).length;
+function observedCell(draws,i){
+ if(!draws.length)return '<span class="pending">—</span>';
+ const count=wordCount(draws,i);
+ return `<span class="observed-pct">${percent(count/draws.length)}</span><small>${count} of ${draws.length}</small>`
+}
+function drawRound(t,random=Math.random){
+ const p=odds(t.n,t.temp);
+ t.previousGold=t.draws.length?wordCount(t.draws,2):null;
+ t.sampled=true;
+ t.draws=Array.from({length:30},()=>{const r=random();return r<p[0]?0:r<p[0]+p[1]?1:2})
+}
+function sampleSummary(t){
+ const seen=wordCount(t.draws,2);
+ const expected=+(30*odds(t.n,t.temp)[2]).toFixed(1);
+ if(t.previousGold!=null){
+  if(seen===t.previousGold)return `Gold appeared <strong>${seen} ${seen===1?'time':'times'} in both rounds</strong>. Random draws can give the same count twice.`;
+  return `Gold appeared <strong>${t.previousGold} ${t.previousGold===1?'time':'times'} last round and ${seen} this round</strong>. Its chance per draw stayed the same.`
+ }
+ return `You got <strong>${seen} gold ${seen===1?'ending':'endings'}</strong>. The average is about ${expected} in 30 draws. Roll again to compare.`
 }
 const points=[[78,81,'Party'],[22,32,'Café'],[79,10,'Run']];
 function nearest(pos){
@@ -143,22 +200,38 @@ function mapGraph(){
 function syncDemo(){
  const t=trial,m=active,s=t.step;
  if(s===3)return;
- if(m.steps)$('#addition').textContent=t.choice===challenge.good?challenge.options[t.choice]:'';
- if(m.id==='context'){
-  if(s===1)$('#clue').textContent=contextClues[t.choice]||'Pick a clue to put it here.';
-  if(s===2){$$('[data-message]').forEach((el,i)=>el.classList.toggle('dim',i<4-t.window));$('#winLabel').textContent=t.window+' of 4';$('#where').textContent=t.window===4?'The place is visible · Willow Bridge':'The place is outside the window.'}
+ if(m.id==='context'&&s===2){
+  $$('[data-message]').forEach((el,i)=>{
+   const hidden=i<4-t.window;
+   el.classList.toggle('dim',hidden);
+   el.querySelector('small').textContent=hidden?'Hidden':'Visible'
+  });
+  $('#winLabel').textContent=t.window+' of 4';
+  $('#windowSize').setAttribute('aria-valuetext',t.window+' of 4 messages visible')
  }
  if(m.id==='predict'&&s){
   const p=odds(t.n,s===1?1:t.temp);
   p.forEach((v,i)=>{
-   $('#percent'+i).textContent=v<.0005?'<0.1%':(v*100).toFixed(1)+'%';
+   $('#percent'+i).innerHTML=percent(v);
    $('#fill'+i).style.width=v*100+'%';
-   if(s===1){$('#num'+i).textContent=t.n[i];$(`[data-act=add][data-id="${i}"]`).disabled=t.n[i]>=20;$(`[data-act=subtract][data-id="${i}"]`).disabled=t.n[i]<=1}
+   if(s===1)$('#num'+i).textContent=t.n[i];
+   else $('#observed'+i).innerHTML=observedCell(t.draws,i)
   });
-  if(s===1)$('#total').textContent=t.n.reduce((a,b)=>a+b,0)+' examples';
-  if(s===2){
+  if(s===1){
+   $('[data-act=add]').disabled=t.n[2]>=goldLimit(t);
+   $('[data-act=subtract]').disabled=t.n[2]<=1;
+   $('#total').textContent=totalOf(t)+' sentences';
+   const high=Math.max(t.n[0],t.n[1]),leader=t.n[1]>=t.n[0]?'Blue':'Pink';
+   $('#lead').textContent=goldLeads(t)?'Gold leads.':high===t.n[2]?`Gold and ${leader.toLowerCase()} are tied. Add one more.`:`${leader} leads by ${high-t.n[2]}.`
+  }else{
+   const drawn=t.draws.length>0;
+   $('.observations').innerHTML=drawn?challenge.why():'';
+   $('.tune').hidden=!drawn&&!t.sampled;
    $('#tempLabel').textContent=t.temp.toFixed(1);
-   $('#draws').innerHTML=t.draws.length?`<div class="beads" aria-hidden="true">${t.draws.map((i,n)=>`<i style="background:${colors[i]};animation-delay:${n*14}ms"></i>`).join('')}</div><div class="counts">${words.map((w,i)=>`<span style="color:${colors[i]}">${t.draws.filter(v=>v===i).length} ${w}</span>`).join('')}</div>`:`<p class="fine">Each draw starts with “The sky turns …”</p>`
+   $('#drawLabel').textContent=drawn?'Roll again':'Draw 30 endings';
+   $('.draw').classList.toggle('primary',!drawn);
+   $('.draw').classList.toggle('glass',drawn);
+   $('#draws').innerHTML=drawn?`<div class="beads" aria-hidden="true">${t.draws.map((i,n)=>`<i class="dot${i}" style="animation-delay:${n*14}ms"></i>`).join('')}</div>`:''
   }
  }
  if(m.id==='map'&&s<2){
@@ -172,7 +245,12 @@ function syncDemo(){
   }
  }
 }
-function updateControls(){syncDemo();$('#responses').innerHTML=answers();record()}
+function updateControls(){
+ syncDemo();
+ const content=answers();
+ if($('#responses').innerHTML!==content)$('#responses').innerHTML=content;
+ record()
+}
 function nextPage(){viewLab();$('#question')?.focus({preventScroll:true});window.scrollTo(0,0)}
 function labAction(act,id,btn){
  const t=trial,m=active,i=+id;
@@ -186,12 +264,12 @@ function labAction(act,id,btn){
    t.choice=i;challenge=describe(m,t);updateControls();chime(i===challenge.good?'good':'try');
    $(`[data-act=choose][data-id="${i}"]`).focus({preventScroll:true});
    $('.feedback').scrollIntoView({block:'nearest'});$('.next')?.scrollIntoView({block:'nearest'});return;
-  case 'add':case 'subtract':t.n[i]=Math.min(20,Math.max(1,t.n[i]+(act==='add'?1:-1)));t.draws=[];updateControls();chime();return;
+  case 'add':case 'subtract':t.n[i]=Math.min(goldLimit(t),Math.max(1,t.n[i]+(act==='add'?1:-1)));t.draws=[];updateControls();chime();return;
   case 'reset-counts':t.n=[3,6,1];t.draws=[];updateControls();chime();return;
   case 'draw':{
-   const p=odds(t.n,t.temp);
-   t.draws=Array.from({length:30},()=>{const r=Math.random();return r<p[0]?0:r<p[0]+p[1]?1:2});
-   updateControls();chime('good');return}
+   drawRound(t);
+   updateControls();chime('good');
+   $('.roll-table').scrollIntoView({block:'nearest'});$('.observations').scrollIntoView({block:'nearest'});return}
   case 'continue':
    if(!(challenge.test?challenge.test():t.choice===challenge.good))return;
    t.step++;t.choice=-1;
@@ -201,14 +279,14 @@ function labAction(act,id,btn){
     delete db.trials[m.id];db.last=Object.keys(db.trials).at(-1)||'';save();chime('win')
    }else {record();chime('tap')}
    nextPage();break;
-  case 'back':t.step=Math.max(0,t.step-1);t.choice=-1;t.draws=[];if(t.step===0){t.pos=[30,38];t.n=[3,6,1]}if(t.step===1){t.window=2;t.temp=1}record();nextPage();break
+  case 'back':t.step=Math.max(0,t.step-1);t.choice=-1;t.draws=[];t.previousGold=null;t.sampled=false;if(t.step===0){t.pos=[30,38];t.n=[3,6,1]}if(t.step===1){t.window=2;t.temp=1}record();nextPage();break
  }
 }
 document.addEventListener('input',e=>{
  if(!here.startsWith('play/'))return;
  const t=trial,n=+e.target.value;
  switch(e.target.id){
-  case 'temp':t.temp=n;t.draws=[];break;
+  case 'temp':t.temp=n;t.draws=[];t.previousGold=null;t.sampled=true;break;
   case 'windowSize':t.window=n;break;
   case 'pos0':case 'pos1':t.pos[+e.target.id.slice(-1)]=n;break;
   default:return
@@ -218,19 +296,21 @@ function summary(m){
  const all=count()===9;
  const better=m.steps?[m.base,...m.steps.map(q=>q.options[q.good])].join(' '):'';
  const next=missions.slice(missions.indexOf(m)+1).find(x=>!finished(x.id))||byID(nextID());
- const head=m.id==='proof'?'The room is still pending.':m.id==='predict'?'You trained a tiny model.':m.id==='context'?'One clue changed the answer.':m.id==='memory'?'You traced a memory.':m.id==='map'?'You moved the match.':m.id==='tools'?'Booking confirmed.':m.id==='dinner'?'Dinner is sorted.':m.id==='email'?'A clear, kind no.':'Ten minutes to spare.';
- return `<section class="debrief"><div class="finishline"><button data-act="inspect" data-id="${m.id}" class="prize" title="View your keepsake in 3D" aria-label="View your earned keepsake in 3D">${sparkles(12)}${miniature(m.id)}<i>${cubeIcon}3D</i></button><div><div class="eyebrow">Mission complete · ${count()} of 9</div><h1>${head}</h1><button class="treasure-link textbtn" data-act="progress">${ico('spark',17)} Keepsake collected · View flight log</button></div></div>
- ${m.steps?`<h2>Compare the replies</h2><p class="fine">Written examples of what an assistant might say. Actual replies will vary.</p>
- <div class="compare"><div><div class="smallhead">Before</div><p>${m.before}</p></div><div><div class="smallhead">After</div><p>${m.after}</p></div></div>
- <details><summary>Your finished prompt</summary><p>${better}</p><button class="textbtn" data-act="copyBuilt">${ico('copy',17)}Copy prompt</button></details>`:''}
+ const head=m.id==='proof'?'The room is still pending.':m.id==='predict'?'You trained a tiny model.':m.id==='context'?'One clue changed the answer.':m.id==='memory'?'You traced the source of “teal.”':m.id==='map'?'You moved the match.':m.id==='tools'?'Booking confirmed.':m.id==='dinner'?'Your dinner prompt is ready.':m.id==='email'?'A clear, kind no.':'Ten minutes to spare.';
+ return `<section class="debrief"><div class="finishline"><button data-act="inspect" data-id="${m.id}" class="prize" title="View your keepsake in 3D" aria-label="View your earned keepsake in 3D">${sparkles(12)}${miniature(m.id)}<i>${cubeIcon}3D</i></button><div><div class="eyebrow">Mission complete · ${count()} of 9</div><h1 id="question" tabindex="-1">${head}</h1><button class="treasure-link textbtn" data-act="progress">${ico('spark',17)} View flight log</button></div></div>
  ${m.id==='proof'?item('Corrected summary','The launch review is Friday at 3 pm. Room 4 was requested and has yet to be confirmed.'):''}
+ <p class="takeaway">${m.takeaway}</p>
+ ${m.steps?`<div class="compare"><div><div class="smallhead">Before</div><p>${m.before}</p></div><div><div class="smallhead">After</div><p>${m.after}</p></div></div>
+ <p class="fine">These are sample replies. Your assistant’s wording may vary.</p>
+ <details><summary>Your finished prompt</summary><p>${better}</p><button class="textbtn" data-act="copyBuilt">${ico('copy',17)}Copy prompt</button></details>`:''}
  ${all?'<h2 class="allclear">All nine missions complete</h2>'+constellation():''}
- <div class="lessons"><div><h3>What holds up</h3><p>${m.takeaway}</p></div><div><h3>What can change</h3><p>${m.variable}</p>
- ${m.probe?`<a class="textbtn" href="#check/${m.probe}">${ico('lab',18)}${m.probe==='file'?'Try the boarding pass test':'Test this in your AI app'}</a>`:''}</div></div>
- ${m.template?`<div class="reuse"><label for="template">Make it yours</label><p class="fine">Edit the bracketed details before you copy. Edits stay on this screen.</p><textarea id="template" rows="4">${esc(m.template)}</textarea><button class="btn glass small" data-act="copyTemplate">${ico('copy',18)}Copy template</button></div>`:''}
- ${m.id==='predict'?`<a href="#workshop" class="bonus"><span>${ico('spark',25)}</span><div><div class="smallhead">Bonus lab · Word engine</div><h3>Train on your own sentences</h3><p>See every choice a tiny text generator makes.</p></div><strong class="btn glass small">Open lab</strong></a>`:''}
- ${lessonUpdate(m)}
- <details><summary>Sources & further reading</summary><div class="sources">${m.sources.map(cite).join('')}</div></details>
  <div class="actions"><a class="btn primary" href="${all?'#check':'#play/'+next.id}">${ico(all?'lab':'play',18)}${all?'Try model check':'Next mission'}</a>
- <button class="btn glass" data-act="restart">Play again</button><a class="textbtn" href="#explore">Mission library</a></div></section>`
+ <button class="btn glass" data-act="restart">Play again</button><a class="textbtn" href="#explore">Mission library</a></div>
+ ${m.probe?`<a class="textbtn transfer" href="#check/${m.probe}">${ico('lab',18)}${m.probe==='file'?'Check another AI claim on a boarding pass':'Test this in your AI app'}</a>`:''}
+ ${m.id==='predict'?`<a href="#workshop" class="textbtn transfer">${ico('spark',20)}Train on your own sentences in Word engine</a>`:''}
+ ${m.template?`<details><summary>Adapt this prompt for yourself</summary><div class="reuse"><label for="template">Replace the bracketed details before copying.</label><textarea id="template" rows="4">${esc(m.template)}</textarea><button class="btn glass small" data-act="copyTemplate">${ico('copy',18)}Copy template</button></div></details>`:''}
+ ${lessonUpdate(m)}
+ <details><summary>What changes in real AI apps?</summary><p>${m.variable}</p></details>
+ <details><summary>Sources & further reading</summary><div class="sources">${m.sources.map(cite).join('')}</div></details>
+ </section>`
 }
