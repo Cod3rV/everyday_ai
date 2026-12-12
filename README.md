@@ -1,0 +1,73 @@
+# Orbit · AI, made playable
+
+**What can an AI assistant actually do, and how would you know?** Orbit is a browser-based lab for curious beginners, instructors and teams. Nine short missions let you change a prediction, check a claim and build a useful prompt. Come back after a product update to see which assumptions still hold.
+
+[![Orbit intro. An astronaut reaches for a star. How does AI choose a word?](docs/media/Orbit-Poster.jpg)](docs/media/Orbit-Intro.mp4)
+
+[48-second introduction](docs/media/Orbit-Intro.mp4) · [Listen to Blue Hour](docs/media/Orbit-Blue-Hour.mp3) · [Visual transcript](docs/media/Orbit-Intro.txt) · [Three-page field guide](docs/media/Orbit-Field-Guide.pdf)
+
+## Start in under a minute
+
+1. Choose **Code**, then **Download ZIP**. Extract the whole folder.
+2. Open [docs/index.html](docs/index.html) in a modern browser. Keep the neighboring folders and scripts in place.
+3. Watch the 48-second opener or choose **Skip intro**. Select **Start first mission** and add six gold examples. How often does gold appear in 30 draws?
+
+The missions run locally with no installation, AI account or API key. The opener plays muted on the first home visit in each tab. Select the speaker for music, or use **Replay intro** on the home page. Reduced motion, data saving and some browser policies may require you to press play. Direct mission links skip the film. The [video and guide](docs/start.html) also have their own page. From GitHub’s file viewer, download the files or use the repository’s published Pages site to run the app.
+
+If your browser restricts local files or storage, run this optional command from the repository root with Python 3 installed. Open [localhost:8000](http://localhost:8000) and use the same address when returning.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+The sun and moon switch in the header changes between light and dark mode without resetting your current task. Orbit remembers the choice in this browser. If your device requests reduced motion, Orbit pauses the opener and turns off animated card effects.
+
+## Try the boarding pass test
+
+In **Model check**, choose **File reading**. Imagine an AI was asked to use only a boarding pass. It reports a departure time and a ticket price. Compare each part of the reply with the pass and pick the detail that has no support. Then download that same fictional pass and try the prompt in your own AI app. The first pass shows 16:15, just like the film. The time changes on repeat tests after you log a result.
+
+## Pick a learning goal
+
+| Goal | Missions | What you practice |
+| --- | --- | --- |
+| AI literacy | The prediction game · Context is everything · A map of meaning | Change word odds, adjust a context window and explore similarity with two dimensions. |
+| AI judgment | Spot the hallucination · Did AI really do it? · How did it remember? | Distinguish missing evidence from a contradiction, a draft from a receipt, and stored context from training. |
+| AI fluency | Fridge remix · Inbox rescue · Clear the clutter | Specify constraints, choose commitments and check a plan against the time available. |
+
+**Bonus lab.** Finish The prediction game to open Word engine. Give it two or three lines of your own and select a generated word to see its counts. Rewind to explore a different branch.
+
+**For instructors.** Try a ten-minute exercise in pairs. Predict what the most likely ending will be, change the training set and compare two samples. Then ask which part of the result came from the examples and which part came from chance.
+
+## Return after an update
+
+- **Updates** links dated official announcements to affected missions. Filter by capability, try the six-claim quiz or use **For you** to revisit unread changes related to completed missions. A release announcement describes a rollout. Access can vary across accounts, plans, regions and settings.
+- **Model check** provides three repeatable tests for web search, cross-chat memory and file reading. Run the prompts yourself in an AI app of your choice. Record what you saw, the app and model, and relevant settings. Repeat later and compare runs.
+- **Flight log** records mission progress on this browser. Select the progress ring to open it. Bookmarks, quiz scores and test notes also stay in browser storage. Use **Export log** to keep a text copy of your observations. Deleting site data or switching browser profiles can remove access to earlier progress.
+
+## What Orbit simulates
+
+The prediction lab uses counts and weighted sampling. Word engine learns neighboring words. The activity map computes straight-line distances between hand-placed points. These small models make individual mechanisms visible. They cannot demonstrate the internal state or full capabilities of a commercial AI system. The other missions use written examples. Each debrief explains the limits and links to further reading.
+
+Orbit has no analytics, tracking scripts or AI service calls. External sources open only when selected. Anything you paste into another AI service is subject to its own policies. Use fictional or public information.
+
+## Share or maintain a copy
+
+This GitHub edition includes the **December 11, 2026** review snapshot. It runs independently of any private hosted installation. Its optional GitHub Actions watch builds a review queue for a maintainer. A person checks the findings before updating the public curriculum. No automatic publication is configured.
+
+- To host the static app, put the contents of this repository at the repository root. Under **Settings → Pages**, choose **Deploy from a branch**, your default branch and **/docs**. See [GitHub’s Pages guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+- To check release notes, read [Maintainer instructions](tools/MAINTAINERS.md). The included template stays inactive until you add it to your workflows.
+- To revise lesson content, start with [the change format](tools/REVIEW-FORMAT.md). Run the offline checks before merging.
+
+## Project layout
+
+| File or folder | Contents |
+| --- | --- |
+| [docs/](docs/) | Complete browser application and local artwork |
+| [docs/catalog.js](docs/catalog.js) and [docs/daily.js](docs/daily.js) | Mission metadata, sources and prompt workshops |
+| [docs/lab.js](docs/lab.js) and [docs/engine.js](docs/engine.js) | Simulations and word generator |
+| [docs/updates.js](docs/updates.js) and [docs/review-data.js](docs/review-data.js) | Claim quiz, review status and dated evidence |
+| [docs/check.js](docs/check.js) | Test prompts and comparison log |
+| [docs/media/](docs/media/) | Film, transcript, poster and PDF |
+| [tools/](tools/) | Optional release monitor, tests and documentation |
+
+The illustrations were created for Orbit with generative AI. The film pairs original motion graphics with “Blue Hour,” a gentle electronic instrumental composed for Orbit. DM Sans and Space Grotesk are bundled with their [font licenses](docs/fonts/). Product names belong to their respective owners. Orbit is an independent teaching project.

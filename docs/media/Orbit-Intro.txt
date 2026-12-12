@@ -1,0 +1,61 @@
+Orbit · AI, made playable.
+Visual transcript · 48 seconds
+
+“Blue Hour” is an original electronic instrumental with soft keys,
+rounded bass and a light beat. The percussion drops out during the
+boarding pass example. There is no spoken dialogue.
+
+00:00–00:06    Orbit
+
+An astronaut reaches for a glowing star.
+“How does AI choose a word? Let’s try a tiny model.”
+
+00:06–00:18    The prediction game
+
+The sentence begins “The sky turns ___”. This model counts how often
+each word follows the same phrase.
+
+Of ten examples, three end in “pink,” six in “blue” and one in “gold.”
+The model assigns those endings chances of 30%, 60% and 10%. Blue leads.
+
+“Add 8 more gold endings.” The bars move. Now pink has a 16.7% chance,
+blue has 33.3% and gold leads with 9 of 18 examples, or 50%.
+
+00:18–00:24    Mission library
+
+“Nine short missions. Explore how AI works, check a claim or plan dinner.”
+Floating letter blocks, a magnifying glass and a pasta bowl illustrate
+the three groups of missions. They are How AI works, Reality checks and
+Everyday AI.
+
+00:24–00:33    Spot a hallucination
+
+“Ask AI to use only this pass.”
+“When do I leave? What did I pay?”
+
+The fictional Moon Express boarding pass shows Gate 7, Departure 16:15
+and Zone C. An example AI reply gives a departure time of 16:15 and
+a price of $349.
+
+The time is highlighted on the pass. A check mark labels 16:15 “On the
+pass.” A cross marks $349 as “Made up.” The invented fare is the
+hallucination.
+
+“Price unknown. No fare is listed.”
+
+00:33–00:39    Updates
+
+A satellite orbits among the stars.
+“AI apps change. What should you revisit? Open Updates to see which
+lessons deserve another look.”
+
+00:39–00:45    Model check
+
+“Try the same test after an update.”
+Three connected panels read “Run a test,” “Log the result,” “Compare runs.”
+“Use your own AI app. Record what you see in Model check.”
+
+00:45–00:48    Orbit
+
+Stars trace two paths around the Orbit logo.
+“AI, made playable.”

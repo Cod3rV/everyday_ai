@@ -1,0 +1,120 @@
+/* Daylight for mission workspaces, model checks and the word engine.
+   The artwork keeps its luminous color. Its text counterpart is darker on paper. */
+:root[data-theme="light"] :is(.labpage,.probe,.checkpage){
+  --lab-ink:color-mix(in srgb,var(--tone) 42%,#1c1038);
+  --lab-paper:color-mix(in srgb,var(--tone) 10%,white);
+  --lab-edge:color-mix(in srgb,var(--tone) 52%,#352061);
+}
+@supports (color:oklch(from #fff l c h)){
+  :root[data-theme="light"] :is(.labpage,.probe,.checkpage){
+    --lab-ink:oklch(from var(--tone) .445 clamp(.09,c,.155) h);
+    --lab-edge:oklch(from var(--tone) .53 clamp(.1,c,.17) h);
+  }
+}
+:root[data-theme="light"] .bridge{background:#ffffffec;box-shadow:0 1px 9px #33226306}
+:root[data-theme="light"] .bridgein .exit{border-color:var(--frame)}
+:root[data-theme="light"] .labicons .bookmark{color:var(--pale);background:white;border-color:var(--frame)}
+:root[data-theme="light"] .labicons .bookmark:is(:hover,[aria-pressed="true"]){color:var(--violet);background:var(--high);border-color:#ae97df}
+:root[data-theme="light"] .steps i{background:#d8d7e9}
+:root[data-theme="light"] .steps i.filled{background:var(--lab-edge)}
+:root[data-theme="light"] .steps i.current{background:linear-gradient(90deg,var(--lab-edge) 46%,#d8d7e9 46%)}
+:root[data-theme="light"] :is(.demobox,.debrief,.testbox,.logbook,.probe){box-shadow:var(--shadow)}
+:root[data-theme="light"] .demotop{color:#fff;background:#16172f}
+:root[data-theme="light"] .demotop::after{background:linear-gradient(90deg,#14132c 0%,#14132cee 36%,#14132cb8 56%,#14132c05 79%)}
+:root[data-theme="light"] .probe .demotop span{color:white}
+:root[data-theme="light"] .question>p{color:var(--pale)}
+:root[data-theme="light"] .answer{
+  background:var(--panel);color:var(--ink);border-color:#c9c5dc;
+  box-shadow:0 2px 3px #2c195707,0 6px 16px -12px #33226132;
+}
+:root[data-theme="light"] .answer .letter{background:#f4f2fc;color:#544977;border-color:#ddd8ed}
+:root[data-theme="light"] .answer:is(:hover:enabled,:focus-visible){
+  background:var(--lab-paper,var(--high));border-color:var(--lab-edge,var(--violet));
+  box-shadow:0 3px 12px #38266a10;
+}
+:root[data-theme="light"] .answer:is(:hover:enabled,:focus-visible) .letter{
+  color:var(--lab-ink,var(--violet));background:white;border-color:currentColor;
+}
+:root[data-theme="light"] .answer:disabled{opacity:1;color:var(--sub);background:#f5f5fb;box-shadow:none;border-color:#dfddeb}
+:root[data-theme="light"] .choices .answer.yes{background:#e2f8ef;border-color:#1b8a72;color:#124b40}
+:root[data-theme="light"] .choices .answer.no{background:#fff1e6;border-color:#bb621e;color:#753904}
+:root[data-theme="light"] .choices .answer.yes .letter{background:var(--mint);border-color:transparent;color:white}
+:root[data-theme="light"] .choices .answer.no .letter{background:#9c490e;border-color:transparent;color:white}
+:root[data-theme="light"] .explain.no b,
+:root[data-theme="light"] .resultcolor.no{color:#944409}
+:root[data-theme="light"] .goal{background:#ffffffd9;border-color:var(--frame)}
+:root[data-theme="light"] :is(.goal svg,.sentence span,.quote,.smallhead,.rowline b,.nearest,.lessons h3,.probebody .textbtn,.bonus>span){color:var(--lab-ink,var(--violet))}
+:root[data-theme="light"] .labwrap input[type=range]{accent-color:var(--lab-edge)}
+:root[data-theme="light"] :is(.note,.promptbox){background:#f6f6fc;color:var(--pale)}
+:root[data-theme="light"] #addition{color:#076955;font-weight:700}
+:root[data-theme="light"] .messages div{background:var(--lab-paper);color:var(--ink);border-color:#18746955;box-shadow:inset 3px 0 0 var(--lab-edge)}
+:root[data-theme="light"] .messages div.dim{opacity:1;color:#676477;background:#f9f9fd;border:1px dashed #c2bfd0;box-shadow:none}
+
+/* The three categories have a fixed order in the sampled counts.
+   Their chip and bar tones travel with the original inline token colors. */
+:root[data-theme="light"] :is(.tokens span,.barrow){
+  --word-ink:color-mix(in srgb,var(--token) 41%,#171427);
+  --word-fill:color-mix(in srgb,var(--token) 59%,#171427);
+}
+@supports (color:oklch(from #fff l c h)){
+  :root[data-theme="light"] :is(.tokens span,.barrow){
+    --word-ink:oklch(from var(--token) .445 .145 h);
+    --word-fill:oklch(from var(--token) .56 .158 h);
+  }
+}
+:root[data-theme="light"] .tokens span{
+  color:var(--word-ink);background:color-mix(in srgb,var(--token) 23%,white);
+  border-color:color-mix(in srgb,var(--word-ink) 27%,white);
+  box-shadow:inset 0 1px 0 #ffffff9c,0 2px 0 color-mix(in srgb,var(--token) 35%,white);
+}
+:root[data-theme="light"] .bar{background:#eaeaf4;box-shadow:inset 0 1px 2px #3322610c}
+:root[data-theme="light"] .bar i{background:var(--word-fill)}
+:root[data-theme="light"] :is(.bartitle b,.bartitle>span){color:var(--word-ink)}
+:root[data-theme="light"] .countctrl{border-color:var(--frame);background:#faf9fe;box-shadow:0 2px 3px #3322610a}
+:root[data-theme="light"] .countctrl button:enabled:is(:hover,:focus-visible){background:var(--high);color:var(--violet)}
+:root[data-theme="light"] .beads i{box-shadow:inset 0 0 0 1px #10063647,inset 0 -2px 3px #251b5733,0 1px 2px #32166318}
+:root[data-theme="light"] #draws .counts span:first-child{color:#972057!important}
+:root[data-theme="light"] #draws .counts span:nth-child(2){color:#1d51a4!important}
+:root[data-theme="light"] #draws .counts span:last-child{color:#824c06!important}
+
+/* Keep the reference star white on the activity plot, as described in the lesson. */
+:root[data-theme="light"] .plotbox{
+  background:radial-gradient(ellipse at 56% 43%,#262849,#14172f 80%);
+  border-radius:15px;padding-top:13px;margin-bottom:14px;
+  --mint:#7cf5d0;--tone:#9dcaff;--sub:#d2d7ec;
+}
+:root[data-theme="light"] .plot{border-color:#9299bc}
+:root[data-theme="light"] .plot .point b{text-shadow:0 1px 4px #151629}
+:root[data-theme="light"] .badgeart span{color:white;box-shadow:0 0 0 3px white}
+:root[data-theme="light"] .compare>div,
+:root[data-theme="light"] .reuse{background:#f7f7fd}
+:root[data-theme="light"] .compare>div:last-child{background:#ecf9f4;border-color:#b4ddcf}
+:root[data-theme="light"] .compare>div:last-child .smallhead{color:var(--mint)}
+:root[data-theme="light"] .bonus{background:linear-gradient(115deg,#ede8ff,#f7f7ff);border-color:#dacfef}
+:root[data-theme="light"] :is(.bonus,.probe):hover{border-color:var(--lab-edge);box-shadow:0 8px 28px #38266a18}
+
+/* Model check and reusable prompts */
+:root[data-theme="light"] :is(.testpad,.reuse) :is(input[type=text],textarea,select){
+  background-color:white;color:var(--ink);border-color:#a4a0b9;box-shadow:inset 0 1px 3px #271f4610;
+}
+:root[data-theme="light"] :is(.testpad,.reuse) :is(input,textarea)::placeholder{color:#68667b;opacity:1}
+:root[data-theme="light"] .testpad select{
+  background-image:url("data:image/svg+xml,%3Csvg width='16' height='10' xmlns='http://www.w3.org/2000/svg' fill='none'%3E%3Cpath d='m2 2 6 6 6-6' stroke='%2355546d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] .probe .probebody .textbtn{color:var(--lab-ink)}
+
+/* Word engine */
+:root[data-theme="light"] #modelWindow{background:radial-gradient(ellipse at right top,#eae5ff,white 73%)}
+:root[data-theme="light"] .wordpage .chain{background:#fafaff;border-color:#d3cee8;box-shadow:inset 0 2px 6px #34146508}
+:root[data-theme="light"] .wordpage .chain button{background:#ebe5ff;color:#4f328e;box-shadow:inset 0 -2px 0 #3d20731b}
+:root[data-theme="light"] .wordpage .chain button:last-child{background:#d3f5ea;color:#075c4e}
+:root[data-theme="light"] .wordpage .chain button:is(:hover,:focus-visible){background:#dcd2ff;color:#351875}
+:root[data-theme="light"] .wordpage .oplist button{
+  color:var(--ink);border-color:#c7bce7;
+  background:linear-gradient(90deg,#e5dfff var(--prob),#faf9ff 0);
+}
+:root[data-theme="light"] .wordpage .oplist button:is(:hover,:focus-visible){border-color:var(--violet);box-shadow:0 2px 5px #33145612}
+:root[data-theme="light"] .wordpage .oplist strong{color:#56299a;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-theme="light"] :is(.answer:enabled,.oplist button,.chain button):active{transform:translateY(1px);box-shadow:none}
+}
