@@ -11,7 +11,10 @@ const tests = function(){
    for(let n=0;n<3;n++){
      active=m;trial=fresh();trial.step=n;
      challenge=describe(m,trial)
-     assert.ok(challenge.title&&challenge.scene&&challenge.why)
+     assert.ok(challenge.title&&challenge.desc&&challenge.why)
+     if(m.id==='predict'&&n===0)assert.match(challenge.ask,/^Pick the ending/)
+     else assert.ok(challenge.scene)
+     if(challenge.options)assert.ok(challenge.ask)
      if(challenge.options){
        for (let i=0;i<3;i++){
          trial.choice=i;challenge=describe(m,trial)

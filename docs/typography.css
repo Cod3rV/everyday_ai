@@ -1,0 +1,255 @@
+/* AI Learning Room • shared Material 3 type roles
+   Sizes follow the reader's font preference. Unitless leading scales with it.
+   Space Grotesk for the name and titles. Roboto for tasks, copy and numbers. */
+:root{
+  --face:Roboto,Arial,sans-serif;
+  --head:"Space Grotesk",var(--face);
+  --type-display:700 3.5625rem/1.123 var(--head); /* 57 / 64 */
+  --type-page:700 2rem/1.25 var(--head);           /* 32 / 40 */
+  --type-task:700 1.5rem/1.333333 var(--face);     /* 24 / 32 */
+  --type-title:700 1.375rem/1.272727 var(--head);  /* 22 / 28 */
+  --type-body:400 1rem/1.5 var(--face);            /* 16 / 24 */
+  --type-context:700 1rem/1.5 var(--face);
+  --type-label:700 .875rem/1.428571 var(--face);   /* 14 / 20 */
+  --type-meta:400 .875rem/1.428571 var(--face);
+  --measure:65ch;
+}
+body{font:var(--type-body)}
+.top .brand{font-family:var(--head);letter-spacing:-.044em}
+:is(.track,.stepbar,.film-clock,.tinycount,.counts,.lesson .times,.logrow span){font-variant-numeric:tabular-nums}
+:where(h1,h2,h3,p,summary,.answer,.btn,.textbtn,.record,.logrow,.release-title){
+  overflow-wrap:anywhere;
+}
+:where(.lesson,.debrief,.sheetbody,.testpad,.cardtext,.probebody,.feedtools,.updates-head,.roll-table) > *{min-width:0}
+:root[data-theme] .hero h1{
+  font:var(--type-display);letter-spacing:-.025em;margin:0 0 16px;
+  max-width:43vw;text-wrap:balance
+}
+:root[data-theme] .hero .herocontent p{font:var(--type-body);letter-spacing:0;max-width:min(38vw,46ch)}
+.hero .actions{margin-top:26px}
+.subpage .eyebrow,.sheetbody .eyebrow,.companion .eyebrow,.debrief .eyebrow{
+  font:var(--type-label);letter-spacing:.02em;text-transform:none
+}
+:root[data-theme] :is(.subpage,.checkpage,.wordpage,.companion) h1,.library #libraryhead,
+.learning .debrief h1{
+  font:var(--type-page);letter-spacing:-.021em;text-wrap:balance
+}
+:root[data-theme] :is(.subpage,.checkpage,.wordpage) .lede,.companion main>p{
+  font:var(--type-body);max-width:var(--measure);letter-spacing:0
+}
+:root[data-theme] .subpage .lede{margin:8px 0 28px}
+:root[data-theme] .updates .lede{margin-top:0}
+:root[data-theme] :is(.mission .cardtext h3,.probe .demotop span,.testpad h2,.testheader h2,
+ .sourcecard>h3,.updatebox h2,.invite h2,.sheethead h2,.debrief h2,.reviewbar h3,.empty h2){
+  font:var(--type-title);letter-spacing:-.012em;text-wrap:pretty
+}
+:root[data-theme] .mission .cardtext h3{margin:0 0 6px}
+:root[data-theme] .cardtext:after{top:calc(1.25rem + 7px)}
+:root[data-theme] :is(.cardtext p,.checkhome .probebody h2,.updatebox p,.invite p,.testpad p,
+ .sourcecard p,.release .releasebody>p,.testhint p,.testpad .promptbox,.sheetbody p,
+ .compare p,.debrief p,.legend p,.quizbox p,.pass-copy p,.runnote,.observations,.wordpage .how p){
+  font:var(--type-body);letter-spacing:0
+}
+:root[data-theme] .probebody h2{text-wrap:pretty}
+:root[data-theme] :is(.release .release-title,.testpad h3,.sheetbody h3,.rowline,.testrow b,
+ .reviewbar b,.recap b,.built summary,.tune summary,.debrief summary,.sourcecard summary){
+  font:var(--type-context);letter-spacing:0
+}
+:root[data-theme] :is(.sheetbody .claim,.pass-copy h2,.quizbox h2){font:var(--type-task);letter-spacing:-.012em}
+:root[data-theme] .release summary .release-title{margin:0 0 4px}
+:root[data-theme] :is(.strip,.creditline span,.roll-table small,.debrief .fine,.testpad .fine,
+ .footinner,.sourcecard .fine,.legend .fine,.logbook .fine,.quizbox p,.pass-stage .fine,.reviewbar,.stepbar .steps+span){
+  font:var(--type-meta);letter-spacing:0
+}
+:root[data-theme] :is(.btn,.btn.small,.btn.glass,.textbtn,.filter,.stepbar,.letter,.smallhead,.release .read,
+ .release .badge,.cardtext .status,.status,.reviewbar button,.readlinks a,.creditline a,.pass-example .reply-head,
+ .record strong,.legend .badge,.tune label,.roll-table thead th,.endings thead th,.messages small,.logrow span),
+:root[data-theme] #mast .top nav a{
+  font:var(--type-label);letter-spacing:.008em
+}
+:root[data-theme] :is(.smallhead,.record strong,.wordpage .smallhead){text-transform:none}
+:root[data-theme] :is(textarea,input[type=text],select){font:var(--type-body)}
+:root[data-theme] .btn{min-height:48px}
+:root[data-theme] .btn.small,.filter,.textbtn{min-height:44px}
+:root[data-theme] .btn,.filter,.textbtn{max-width:100%}
+:root[data-theme] .filter{white-space:normal}
+:root[data-theme] .textbtn{width:fit-content}
+:root[data-theme] :is(.btn,.textbtn,.filter):disabled{cursor:default}
+:root[data-theme] #mast .top nav a{min-height:44px}
+#mast{container-type:inline-size}
+#mast .top{flex-wrap:wrap}
+#mast .top nav{height:auto;flex-wrap:wrap}
+#mast .top .brand{max-width:100%}
+#mast .top .brand-name{white-space:normal;text-wrap:balance}
+.learning .bridgein{height:auto;min-height:76px;flex-wrap:wrap}
+.learning .stepbar{min-width:max-content}
+.learning .lesson{container-type:inline-size}
+:root[data-theme] :is(.hero .actions,.libhead,.updates-head,.testheader,.actions,.creditline){flex-wrap:wrap}
+:root[data-theme] .libhead{gap:14px}
+:root[data-theme] .filters{flex-wrap:wrap}
+:root[data-theme] .libhead .surprise{position:static}
+:root[data-theme] .libhead{display:flex;align-items:center;flex-direction:row}
+:root[data-theme] .libhead .filters{margin-left:auto}
+:root[data-theme] .updates-head{align-items:center}
+:root[data-theme] .updates .updates-head h1{margin:0}
+:root[data-theme] .updates-head{margin-bottom:8px}
+
+/* A step with a question has a compact topic and a distinct task. For
+   counters, drawing and sliders, the title itself gives the task. */
+.lesson .lessonhead{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:'title art' 'setup art';
+  gap:8px 24px;align-items:center;align-content:center;min-height:0;
+  margin:0;padding:0
+}
+.lesson .lessonhead h1{
+  grid-area:title;align-self:end;margin:0;
+  font:var(--type-task);letter-spacing:-.012em;text-wrap:pretty
+}
+.lesson .lessonhead.has-prompt h1{
+  font:var(--type-context);color:var(--lab-ink,var(--tone));letter-spacing:.005em
+}
+.lesson .lessonhead .setup{
+  grid-area:setup;align-self:start;
+  font:var(--type-body);letter-spacing:0;max-width:var(--measure);margin:0
+}
+.lesson .lessonhead .mini-btn{grid-area:art;align-self:center;margin:0;max-width:100%}
+.lesson .evidence{margin-top:22px}
+.learning .lesson h2.ask{
+  font:var(--type-task);letter-spacing:-.012em;
+  margin:26px 0 0;text-wrap:pretty
+}
+.learning .lesson .evidence+.ask{margin-top:22px}
+.learning .lesson .choices{margin-top:14px}
+:root[data-theme] :is(.lesson .answer,.lesson .ending-choice,.sheetbody .choices .answer,.learning .record,.learning .messages div,
+ .learning .feedback .explain,.learning .built p,.learning .tune p,.learning .observations,
+ .learning .takeaway,.sheetbody .explain,.lesson .quote,.pass-answers button,.oplist button){
+  font:var(--type-body);letter-spacing:0;text-wrap:pretty
+}
+.learning .lesson .answer>span{min-width:0}
+.learning .lesson .answer .letter{flex:none}
+.learning .lesson .answer .word,.learning .lesson .times{letter-spacing:0}
+.learning .lesson .choices .answer .times{font:var(--type-context);font-variant-numeric:tabular-nums}
+.learning .lesson .record strong{margin-bottom:4px}
+.learning .lesson .record+.record{margin-top:10px}
+.learning .lesson .quote{padding:16px;text-align:left}
+.learning .lesson .feedback .explain{margin-top:20px}
+.learning .lesson .next{margin-top:16px}
+.learning .lesson .explain,.learning .debrief .takeaway,.learning .lesson .observations{max-width:var(--measure)}
+.learning .lesson .tune summary,.learning .lesson .built summary{line-height:1.5;padding-block:10px}
+.learning .lesson .tune label{font:var(--type-label)}
+.learning .lesson .messages small{white-space:nowrap}
+.learning .lesson .word{letter-spacing:0}
+.learning .lesson .endings,.learning .lesson .roll-table{font:var(--type-body);font-variant-numeric:tabular-nums}
+.learning .lesson .roll-table tbody th{font:var(--type-body)}
+.learning .lesson :is(.roll-table tbody td,.endings tbody td),
+.learning .lesson .roll-table .observed-pct{
+  font:var(--type-context);font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--ink);white-space:nowrap
+}
+.learning .lesson .roll-table .probbar{margin-top:6px}
+.learning .lesson .roll-table small{margin-top:2px;white-space:normal}
+.learning .lesson .tune p{max-width:var(--measure)}
+.learning :is(.endings th,.roll-table th){overflow-wrap:normal}
+.learning .debrief .finishline{margin-bottom:22px}
+.learning .debrief .finishline h1{margin:5px 0}
+.learning .debrief .finishline>div{min-width:0}
+.learning .debrief .actions{margin-block:22px}
+.learning .debrief .reviewbar{flex-wrap:wrap;gap:4px 12px}
+.learning .debrief .compare .smallhead{margin:0 0 6px}
+:root[data-theme] .learning .debrief .compare p{white-space:pre-line}
+:root[data-theme] .testpad .promptbox{overflow-wrap:anywhere}
+:root[data-theme] .sheetbody .claim{margin-top:10px;line-height:1.333333}
+
+@media(max-width:80rem) and (min-width:731px){
+  :root[data-theme] .hero h1{font-size:clamp(2rem,4.32vw,3.5625rem)}
+  :root[data-theme] .hero .herocontent p{max-width:39vw}
+}
+@media(min-width:731px){
+  :root[data-theme=light] .hero h1{max-width:37.75vw}
+  :root[data-theme=light] .hero .herocontent p{max-width:36vw}
+  :root[data-theme=light] .hero .actions{max-width:38.5vw}
+}
+@media(max-width:940px){
+  #mast .top nav{column-gap:8px}
+  .learning .bridgein{min-height:62px}
+}
+@media(max-width:68rem){
+  :root[data-theme] .libhead .filters{flex-basis:100%;margin:0}
+  :root[data-theme] .libhead .surprise{margin-left:auto;margin-right:0}
+}
+@media(max-width:730px){
+  :root[data-theme] .hero h1{font-size:clamp(2rem,10.2vw,3.5625rem);max-width:100%;margin:0 0 12px}
+  :root[data-theme] .hero .herocontent p{max-width:44ch}
+  :root[data-theme] .libhead{gap:10px}
+  :root[data-theme] .library #libraryhead{font-size:1.5rem;line-height:1.333333}
+  :root[data-theme] .updates .updates-head h1{font-size:1.5rem;line-height:1.333333}
+  :root[data-theme] .quizbox h2{font:var(--type-title)}
+  :root[data-theme] .hero .btn{flex-basis:8rem;min-width:0}
+  .learning .debrief h1{font-size:1.5rem;line-height:1.333333}
+  .lesson .lessonhead{gap:6px 16px}
+  .learning .lesson h2.ask{margin-top:22px}
+  .learning .lesson .evidence+.ask,.lesson .evidence{margin-top:18px}
+  .learning .lesson .choices{margin-top:12px}
+  .learning .lesson .answer .letter{align-self:center}
+}
+@media(max-width:34rem){
+  .lesson .lessonhead{grid-template-areas:'title art' 'setup setup';gap:10px 12px}
+  .lesson .lessonhead h1{align-self:center}
+  .lesson .lessonhead .mini-btn{width:56px;height:56px}
+  .learning .lesson .answer{padding:12px 10px}
+  .learning .lesson .answer .times{min-width:auto}
+  :root[data-theme] .learning .debrief .finishline h1{font:var(--type-title)}
+  :root[data-theme] .learning .debrief .finishline{gap:14px}
+  :root[data-theme] .updates-head .textbtn{min-height:44px}
+  :root[data-theme] .companion .top{flex-wrap:wrap;row-gap:12px}
+}
+@media(max-width:23rem){
+  :root[data-theme] .library #libraryhead{font:var(--type-title)}
+  .learning .lesson .ending-choice{column-gap:6px}
+  .learning .lesson .ending-choice .times{font:var(--type-meta)}
+  :root[data-theme] .top nav a{letter-spacing:0}
+  .learning .lesson .endings tbody th{padding-right:4px}
+  .learning .lesson .roll-table .word i{display:none}
+}
+
+/* Keep every destination and sentence available when readers enlarge text. */
+@container (max-width:19rem){
+  #mast .top .brand-name{max-width:100%;min-width:0}
+  #mast .top .topend{margin-left:auto}
+  #mast .top nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+  #mast .top nav a{justify-self:center;white-space:normal;text-align:center}
+  .learning .lesson .ending-choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px}
+  .learning .lesson .ending-choice .letter{grid-row:span 2}
+  .learning .lesson .ending-choice .times{grid-column:2;margin:0;text-align:left}
+  .learning .lesson .ending-choice .tally{display:none}
+  .learning .lesson .messages div,.learning .lesson .rowline{flex-wrap:wrap}
+}
+@container (max-width:14rem){
+  .learning .lesson .roll-table .word i{display:none}
+  .learning .lesson .roll-table :is(td,th){padding-inline:2px}
+  .learning .lesson .mini-btn{width:66px;height:66px}
+  .learning .lesson .alter .countctrl{flex-wrap:wrap;max-width:100%}
+}
+/* When three columns no longer fit, put the sentence or color on its own line.
+   Preserve both numeric columns and all the table headers for assistive tech. */
+@container (max-width:12.5rem){
+  .learning .lesson :is(.endings,.roll-table),
+  .learning .lesson :is(.endings,.roll-table) :is(thead,tbody){display:block}
+  .learning .lesson :is(.endings,.roll-table) tr{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch
+  }
+  .learning .lesson :is(.endings,.roll-table) thead th:first-child{
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden
+  }
+  .learning .lesson :is(.endings,.roll-table) tbody th:first-child{
+    grid-column:1/-1;width:auto;padding:14px 0 4px;text-align:left
+  }
+  .learning .lesson :is(.endings,.roll-table) :is(td,thead th){
+    width:auto;text-align:center;padding:8px 0;overflow-wrap:anywhere
+  }
+  .learning .lesson .roll-table tbody td{border-top:0}
+  .learning .lesson .roll-table .word i{display:block}
+  .learning .lesson .roll-table .probbar{width:85%}
+  .learning .lesson .endings tbody tr{padding-bottom:8px}
+}
+

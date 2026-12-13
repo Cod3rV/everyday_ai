@@ -24,7 +24,7 @@ left,right=42,570
 width=right-left
 ink='#10132D';body='#303654';purple='#5334B2';pale='#F0EEFF';line='#D8D9EC'
 lav='#C4B8FF';mint='#72ECD9';white='#FFFFFF';navy='#0F1028';warm='#FFD68A'
-for name,f in [('Body','DMSans_400Regular'),('Strong','DMSans_700Bold'),('Head','SpaceGrotesk_700Bold')]:
+for name,f in [('Body','Roboto_400Regular'),('Strong','Roboto_700Bold'),('Head','SpaceGrotesk_700Bold')]:
     tf=OpenFont(root/'fonts'/(f+'.woff'));tf.flavor=None
     binary=BytesIO();tf.save(binary);binary.seek(0)
     fonts.registerFont(TTFont(name,binary))
@@ -136,7 +136,7 @@ def countrow(y,counts,labels,percent):
             bead(70+i*21.8,y+19,n);i+=1
         string(f'{num} {names[n]}',[62,144,276][n],y+43,10.8,'Strong',colors[n])
     label('CHANCE OF GOLD',493,y+6,warm,'center')
-    string(percent,493,y+36,24,'Head','#FFDF97','center')
+    string(percent,493,y+36,24,'Strong','#FFDF97','center')
 
 # 1. Overview and access
 begin(1,'Get started')
@@ -152,7 +152,7 @@ for k,(name,head,desc) in enumerate([
     ('dinner','Everyday AI',['Turn leftover pasta into a','15-minute meal for two.'])]):
     x=left+k*181
     art(name,x,302,166,84,8)
-    string(head,x,408,14,'Strong',ink)
+    string(head,x,408,14,'Head',ink)
     lines(desc,x,426,11.65,15.3,maxwidth=166)
 rule(460)
 title('Start your first mission',487,20.3)
@@ -216,8 +216,8 @@ label('BOARDING PASS',365,302,purple)
 rule(313,366,535,'#C7C8E7')
 label('GATE',365,330,body)
 label('DEPARTURE',422,330,body)
-string('7',365,353,21,'Head',ink)
-string('16:15',422,353,21,'Head',ink)
+string('7',365,353,21,'Strong',ink)
+string('16:15',422,353,21,'Strong',ink)
 cnv.saveState();cnv.setDash(3,3);rule(366,361,543,'#A6ABCC',1);cnv.restoreState()
 dot(351,366,5.5,'#231D49');dot(552,366,5.5,'#292055')
 label('ZONE  C',365,389,purple)
@@ -229,7 +229,7 @@ for y,img,head,desc in [(440,'tools','Web search',['Ask for NASA’s latest Astr
     (504,'memory','Cross-chat memory',['Give a fictional moon a name. Ask for it in a new chat. An exact match',
     'suggests information crossed chats. It cannot tell you how.'])]:
     art(img,42,y,90,49,6)
-    string(head,146,y+11.5,12.75,'Strong',ink)
+    string(head,146,y+11.5,12.75,'Head',ink)
     lines(desc,146,y+28.4,11.35,15.1,maxwidth=424)
 rule(572)
 title('Record what happened',599,18.1)

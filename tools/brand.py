@@ -1,15 +1,17 @@
-"""Generate the AI Learning Room jewel with Blender 4.3 and Cycles.
+"""Original AI Learning Room jewel study for Blender 4.3 and Cycles.
+
+For the current identity, use the finished tools/brand.png.
 
 The scene uses only generated geometry and procedural materials. No external
 assets or add-ons are required. A transparent PNG is the master image.
 
-    blender -b -t 3 -P brand.py -- 1024 192 brand.png
+    blender -b -t 3 -P brand.py -- 1024 192 planet-study.png
 
 The three arguments set the side length, sample count and output path.
 For a quick preview use 440 12 draft.png. For the small site icon use
 ImageMagick to export a copy of the final image.
 
-    convert brand.png -resize 280x280 -quality 95 brand.webp
+    convert planet-study.png -resize 280x280 -quality 95 planet-study.webp
 """
 from pathlib import Path
 from math import sin, cos, pi, radians
@@ -19,7 +21,7 @@ import bpy
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 size=int(args[0]) if args else 1024
 samples=int(args[1]) if len(args)>1 else 192
-dest=Path(args[2] if len(args)>2 else 'brand.png').resolve()
+dest=Path(args[2] if len(args)>2 else 'planet-study.png').resolve()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 sc.render.engine='CYCLES'

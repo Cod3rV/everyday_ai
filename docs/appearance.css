@@ -75,12 +75,10 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
   background-image:linear-gradient(101deg,#4830b1 6%,#7943c3 52%,#a33083);
 }
 :root[data-theme="light"] .hero p{color:#464360}
-:root[data-theme="light"] .hero .eyebrow{color:#6440aa}
 :root[data-theme="light"] .hero h1{font-size:min(4.42vw,64px);max-width:42vw}
 :root[data-theme="light"] .hero p{max-width:min(35vw,490px)}
 .hero h1{letter-spacing:-.06em}
 :root[data-theme="dark"] .hero h1{text-shadow:0 4px 24px #0e04211c}
-:root[data-theme="dark"] .hero .eyebrow{color:#d3bfff}
 :root[data-theme="dark"] .hero p{color:#d5d4e6}
 :root[data-theme="dark"] .hero h1 em{filter:drop-shadow(0 2px 17px #a576ff29)}
 /* Soft bevels and short press travel */
@@ -178,8 +176,8 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
 }
 .pass-stage{filter:drop-shadow(1px 17px 17px #04041d4d)}
 :root[data-theme="light"] .pass-stage{filter:drop-shadow(2px 10px 14px #37225629)}
-.pass-airline{display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;font:700 1.35rem/1.1 Space, DM, sans-serif;letter-spacing:-.03em}
-.pass-airline small{display:block;font:700 .74rem/1.3 DM, sans-serif;letter-spacing:.2em;color:#595472;margin-top:8px}
+.pass-airline{display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;font:700 1.35rem/1.1 "Space Grotesk", Roboto, sans-serif;letter-spacing:-.03em}
+.pass-airline small{display:block;font:700 .74rem/1.3 Roboto, sans-serif;letter-spacing:.2em;color:#595472;margin-top:8px}
 .pass-airline img{filter:drop-shadow(0 4px 5px #9972e764)}
 .pass-card dl{display:flex;border-top:1px solid #20123724;margin:16px 0 15px;padding-top:12px;justify-content:space-between;gap:4px}
 .pass-card dt{color:#5e5675;font-size:.88rem;font-weight:700}
@@ -304,7 +302,7 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
 
 
 /* Keep the name and controls together, giving the navigation its own row on small screens. */
-.top .brand{flex:none;font:700 1.42rem/1.02 Space,DM,sans-serif;letter-spacing:-.052em}
+.top .brand{flex:none;font:700 1.42rem/1.02 "Space Grotesk",Roboto,sans-serif;letter-spacing:-.052em}
 .brand-name{white-space:nowrap}
 .top .brand img{width:42px;height:auto}
 #mast .top{column-gap:16px}
@@ -327,7 +325,7 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
 @media(max-width:510px){
  .top .brand{font-size:1.05rem;gap:5px;letter-spacing:-.045em}
  .brand-name{display:flex;flex-direction:column;gap:2px}
- .brand-name>span{color:var(--violet);font:bold .68rem/1 DM,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+ .brand-name>span{color:var(--violet);font:bold .68rem/1 Roboto,sans-serif;letter-spacing:.13em;text-transform:uppercase}
  .top .brand img{width:33px}
  #mast .top{column-gap:4px}
  .footinner{flex-wrap:wrap;gap:12px}

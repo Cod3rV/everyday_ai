@@ -23,6 +23,6 @@ Commercial uses of covered material require separate permission unless another r
 ## Separate terms
 
 - The repository’s MIT License applies to the software, including application logic, simulation algorithms, rendering code, styles, tests and maintenance tools. It excludes the educational content and media identified above.
-- The bundled fonts retain their own licenses for [DM Sans](docs/fonts/dm-sans-OFL.txt) and [Space Grotesk](docs/fonts/space-grotesk-OFL.txt).
-- The [standalone project logo](docs/art/brand.webp) and its [high-resolution version](tools/brand.png) are excluded from both grants. No trademark rights in the name “AI Learning Room” or its logo are granted. Attribution does not imply endorsement.
+- The bundled fonts retain their own licenses for [Roboto](docs/fonts/roboto-OFL.txt) and [Space Grotesk](docs/fonts/space-grotesk-OFL.txt).
+- The [standalone project logo](docs/art/brand.webp), [browser icon](docs/art/planet-icon.webp) and [high-resolution version](tools/brand.png) are excluded from both grants. No trademark rights in the name “AI Learning Room” or its logo are granted. Attribution does not imply endorsement.
 - Third-party content, including linked articles and vendor materials, remains subject to its own terms.

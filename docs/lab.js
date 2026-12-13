@@ -22,11 +22,12 @@ function viewLab(){
  <div class="labicons">${paletteSwitch()}${soundButton()}${bookmark(m.id)}</div></div></div>
  <div class="labwrap">
  ${end?summary(m):`<section class="demobox lesson" aria-labelledby="question">
- <header class="lessonhead"><h1 id="question" tabindex="-1">${challenge.title}</h1>
- <button class="mini-btn" data-act="inspect" data-id="${m.id}" aria-label="View ${esc(m.title)} in 3D">${miniature(m.id)}<i>${cubeIcon}3D</i></button></header>
+ <header class="lessonhead${challenge.ask?' has-prompt':''}">
+ <h1 id="question" tabindex="-1">${challenge.title}</h1>
  <p class="setup">${challenge.desc}</p>
- <div class="evidence">${challenge.scene}</div>
- ${challenge.ask?`<h2 class="ask">${challenge.ask}</h2>`:''}
+ <button class="mini-btn" data-act="inspect" data-id="${m.id}" aria-label="View ${esc(m.title)} in 3D">${miniature(m.id)}<i>${cubeIcon}3D</i></button></header>
+ ${challenge.scene?`<div class="evidence">${challenge.scene}</div>`:''}
+ ${challenge.ask?`<h2 class="ask" id="task">${challenge.ask}</h2>`:''}
  <div id="responses">${answers()}</div>
  </section>
  ${s?`<button data-act="back" class="textbtn muted previous">Previous step</button>`:''}`}
@@ -38,7 +39,7 @@ function answers(){
  const right=c.test?c.test():c.good===t.choice;
  const feedback=c.reportInScene?null:right?(typeof c.why==='function'?c.why():c.why):answered?(c.hints?.[t.choice]||c.retry):'';
  const prompt=active.steps&&right?[active.base,...active.steps.slice(0,t.step+1).map(q=>q.options[q.good])].join(' '):'';
- return `${c.options?`<div class="choices">${c.options.map((q,i)=>`<button class="answer${c.sentence?' ending-choice':''} ${t.choice===i?right?'yes':'no':''}" data-act="choose" data-id="${i}" aria-pressed="${i===t.choice}" ${right&&t.choice!==i?'disabled':''}><span class="letter" aria-hidden="true">${t.choice===i?ico(right?'done':'close',18):'ABC'[i]}</span>${c.sentence?sentenceOption(i):`<span>${q}</span>`}</button>`).join('')}</div>`:''}
+ return `${c.options?`<div class="choices" role="group" aria-labelledby="task">${c.options.map((q,i)=>`<button class="answer${c.sentence?' ending-choice':''} ${t.choice===i?right?'yes':'no':''}" data-act="choose" data-id="${i}" aria-pressed="${i===t.choice}" ${right&&t.choice!==i?'disabled':''}><span class="letter" aria-hidden="true">${t.choice===i?ico(right?'done':'close',18):'ABC'[i]}</span>${c.sentence?sentenceOption(i):`<span>${q}</span>`}</button>`).join('')}</div>`:''}
  <div class="feedback" role="status">${feedback?`<div class="explain ${right?'yes':'no'}">${!right?'<b>Try again.</b> ':c.win?`<b>${c.win}</b> `:''}${feedback}</div>`:''}
  ${prompt?`<details class="built"><summary>See your updated prompt</summary><p>${prompt}</p></details>`:''}</div>
  ${right?`<button data-act="continue" class="btn primary next">${c.next||(t.step===2?'Finish mission':'Continue')}</button>`:''}`
@@ -61,7 +62,7 @@ function describe(m,t){
  if(m.id==='predict'){
   if(!s)return {title:'Train a model to predict a word',
    desc:'We wrote 10 sentences. This tiny model learns to predict the last word by counting how often each ending appears.',
-   scene:'<h2 class="ask">Pick the ending the model is most likely to use.</h2>',
+   scene:'',ask:'Pick the ending the model is most likely to use.',
    options:words,good:1,sentence:true,next:'Change the examples',
    why:'Six of the 10 sentences end in blue. That gives blue a <strong>60% chance</strong> on each try.',
    hints:['Pink appears 3 times. Which ending appears more often?','','Gold appears once. Look for the ending with the highest count.']}
@@ -151,16 +152,16 @@ function sentenceOption(i){
  return `${example(i)}<span class="tally" aria-hidden="true">${Array.from({length:count},()=>`<i class="dot${i}"></i>`).join('')}</span><span class="times">${count} ${count===1?'time':'times'}</span>`
 }
 function resultsTable(t,editing){
- if(editing)return `<table class="endings">
-  <thead><tr><th scope="col">Training sentence</th><th scope="col">Count</th><th scope="col">Chance</th></tr></thead>
-  <tbody>${words.map((w,i)=>`<tr><th scope="row">${example(i)}<span class="probbar" aria-hidden="true"><i id="fill${i}" class="dot${i}"></i></span></th>
-   <td id="num${i}"></td><td id="percent${i}"></td></tr>`).join('')}</tbody></table>`
- return `<table class="roll-table">
-  <thead><tr><th scope="col">Ending</th><th scope="col">Model chance</th><th scope="col">This round</th></tr></thead>
-  <tbody>${words.map((w,i)=>`<tr>
-   <th scope="row"><span class="word w${i}"><i class="dot${i}" aria-hidden="true"></i><strong>${w}</strong></span></th>
-   <td><span id="percent${i}"></span><div class="probbar" aria-hidden="true"><i id="fill${i}" class="dot${i}"></i></div></td>
-   <td id="observed${i}"></td>
+ if(editing)return `<table role="table" class="endings">
+  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Training sentence</th><th role="columnheader" scope="col">Count</th><th role="columnheader" scope="col">Chance</th></tr></thead>
+  <tbody role="rowgroup">${words.map((w,i)=>`<tr role="row"><th role="rowheader" scope="row">${example(i)}<span class="probbar" aria-hidden="true"><i id="fill${i}" class="dot${i}"></i></span></th>
+   <td role="cell" id="num${i}"></td><td role="cell" id="percent${i}"></td></tr>`).join('')}</tbody></table>`
+ return `<table role="table" class="roll-table">
+  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Ending</th><th role="columnheader" scope="col">Model chance</th><th role="columnheader" scope="col">This round</th></tr></thead>
+  <tbody role="rowgroup">${words.map((w,i)=>`<tr role="row">
+   <th role="rowheader" scope="row"><span class="word w${i}"><i class="dot${i}" aria-hidden="true"></i><strong>${w}</strong></span></th>
+   <td role="cell"><span id="percent${i}"></span><div class="probbar" aria-hidden="true"><i id="fill${i}" class="dot${i}"></i></div></td>
+   <td role="cell" id="observed${i}"></td>
   </tr>`).join('')}</tbody></table>`
 }
 const wordCount=(draws,i)=>draws.filter(d=>d===i).length;

@@ -3,7 +3,7 @@
 Python 3.10+, Pillow, numpy, fonttools and ffmpeg with libx264.
 Run from the project root: python3 tools/render_intro.py --output renders
 For a lossless audio stream copy, use --audio docs/media/AI-Learning-Room-Intro.mp4
-To substitute a high-resolution emblem, supply --logo /path/to/brand.png
+The default emblem is tools/brand.png. Supply --logo to override it.
 Run --preview first to see representative frames.
 """
 import argparse, random, io, subprocess
@@ -28,13 +28,13 @@ OUT.mkdir(exist_ok=True,parents=True)
 NAME='AI Learning Room'
 BASE=NAME.replace(' ','-')
 MUSIC=args.audio or (DOCS/'media'/f'{BASE}-Blue-Hour.mp3')
-BRAND=Image.open(args.logo or DOCS/'art'/'brand.webp').convert('RGBA')
+BRAND=Image.open(args.logo or Path(__file__).with_name('brand.png')).convert('RGBA')
 W,H=1920,1080
 FPS=24
 WHITE='#F8F7FF'; LILAC='#C6ACFF'; MINT='#79F4DF'; SUB='#D0D2EA'
 GOLD='#FFCD80'; PINK='#FFA5CA'; BLUE='#83C4FF'; INK='#191831'
 FONTS={}
-for key,name in [('s','SpaceGrotesk_700Bold'),('b','DMSans_700Bold'),('r','DMSans_400Regular')]:
+for key,name in [('s','SpaceGrotesk_700Bold'),('b','Roboto_700Bold'),('r','Roboto_400Regular')]:
     base=TTFont(DOCS/'fonts'/(name+'.woff'))
     base.flavor=None
     buf=io.BytesIO()
@@ -203,9 +203,9 @@ def odds(extra):
     for i,(word,n,c) in enumerate(zip(['pink','blue','gold'],counts,[PINK,BLUE,GOLD])):
         y=181+151*i
         pc=n/sum(counts)*100
-        text(plate,word,64,y,51,c)
+        text(plate,word,64,y,51,c,'b')
         text(plate,'× '+str(n),211,y,42,SUB,'r')
-        text(plate,f'{pc:.1f}'.removesuffix('.0')+'%',788,y,51,c,anchor='r')
+        text(plate,f'{pc:.1f}'.removesuffix('.0')+'%',788,y,51,c,'b',anchor='r')
         length=round(718*pc/100)
         draw.rounded_rectangle((65,y+32,782,y+58),13,fill='#090A1A',outline='#373B59',width=2)
         draw.rounded_rectangle((65,y+32,65+length,y+55),12,fill=c)
@@ -357,7 +357,7 @@ def revisit(t):
 def panel(key,label):
     tile=slab(479,266,40)
     blend(tile,photo(key,432,142,25,'#66608C'),24,23)
-    text(tile,label,240,232,44,WHITE,'s',anchor='m')
+    text(tile,label,240,232,44,WHITE,'b',anchor='m')
     return tile
 def compare(t):
     im=chapter(t,'Model check',39+t,(11,28,51))
@@ -429,7 +429,7 @@ if __name__=='__main__':
             '-i',str(MUSIC),'-map','0:v:0','-map','1:a:0','-map_metadata','-1',
             '-c:v','libx264','-preset','veryfast','-crf','17','-threads',str(args.threads),'-pix_fmt','yuv420p',
             '-c:a','copy' if MUSIC.suffix in ['.mp4','.m4a','.aac'] else 'aac','-t','48',
-            '-metadata',f'title={NAME} · AI, made playable',
+            '-metadata',f'title={NAME} · AI, made playable.',
             '-metadata',f'comment=An introduction to {NAME}. Original soundtrack, Blue Hour.',
             '-movflags','+faststart',str(dst)],stdin=subprocess.PIPE)
         try:

@@ -67,7 +67,6 @@ function explore(){
  <button class="guidestar" data-act="progress" aria-label="Open your 3D keepsake collection" title="Your 3D keepsakes"><img src="art/brand.webp" width="110" height="110" alt=""></button>
  <div class="halo" aria-hidden="true"><b></b><i></i></div>
  <div class="wrap herocontent">
- <div class="eyebrow">${ico('spark',20)} Interactive AI lab</div>
  <h1>AI, made <em>playable.</em></h1>
  <p>Train a tiny model, spot a hallucination, and test what AI can actually do in nine short missions.</p>
  <div class="actions"><a class="btn primary" href="#play/${chosen}" data-hero="${chosen}">${ico('play',20)}${db.trials[chosen]?'Resume mission':count()===9?'Play again':count()?'Next mission':'Start first mission'}</a><button class="btn glass" data-replay>${ico('time',19)}Replay intro</button></div>
@@ -109,9 +108,9 @@ function progress(){
  ${missions.map(m=>`<a class="logrow" href="#play/${m.id}"><img src="art/${m.id}.webp" alt=""><b>${m.title}</b><span>${db.trials[m.id]?'Resume':finished(m.id)?ico('check',21)+' Done':'Start'}</span></a>`).join('')}`)
 }
 function about(){
- showSheet('About AI Learning Room',`<p>AI Learning Room explores language models and the apps built around them. Other kinds of AI work differently.</p><h3>Inside the lab</h3><p>The prediction game computes word probabilities from sample counts. The Word engine learns pairs of words from the text you provide. The meaning map calculates distances between hand-placed points. The other lessons use fictional cases and written examples. No chatbot is generating these responses.</p>
+ showSheet('About AI Learning Room',`<p>AI Learning Room explores language models and the apps built around them. Other kinds of AI work differently.</p><h3>How the missions work</h3><p>The prediction game computes word probabilities from sample counts. The Word engine learns pairs of words from the text you provide. The meaning map calculates distances between hand-placed points. The other lessons use fictional cases and written examples. No chatbot is generating these responses.</p>
  <h3>Collect the keepsakes</h3><p>Each mission has a 3D miniature. Select 3D to turn it around. Complete the mission to add it to your flight log. Select the mission counter to browse all nine.</p><h3>What can change</h3><p>Read <a class="inline-link" href="#updates">Updates</a> for product changes and the lessons they affect. The latest source check is dated ${releaseDay(reviewData.checked)}. Run a test in Model check to see how your own setup behaves.</p>
- <h3>Your data</h3><p>This lab keeps your theme, progress, bookmarks and test logs in this browser. Clearing site data removes them. Prompts you copy to other services follow those services’ policies.</p>
+ <h3>Your data</h3><p>This browser stores your theme, progress, bookmarks and test logs on this device. Clearing site data removes them. Prompts you copy to other services follow those services’ policies.</p>
  <h3>Reading list</h3><div class="sources">${Object.keys(refs).map(cite).join('')}</div>
  <button class="textbtn muted" data-act="reset">Clear my local data</button>`)
 }
@@ -127,7 +126,9 @@ function render(){
  header();footer();
  if(lab){startLab(here.slice(5));chime('open')}
  else{
-  document.title=(here.startsWith('updates')?(here==='updates/archive'?'Update archive':'Recent updates'):here==='workshop'?'Word engine':here.startsWith('check')?'Model check':here==='saved'?'Saved missions':'AI playground')+' · AI Learning Room';
+  const pageTitle=here.startsWith('updates')?(here==='updates/archive'?'Update archive':'Recent updates'):
+   here==='workshop'?'Word engine':here.startsWith('check')?'Model check':here==='saved'?'Saved missions':'';
+  document.title=pageTitle?pageTitle+' · AI Learning Room':'AI Learning Room · AI, made playable.';
   $('#main').innerHTML=here.startsWith('updates')?updates(here.split('/')[1]):here==='workshop'?workshop():here==='saved'?saved():here.startsWith('check')?checks(here.split('/')[1]):explore();
  }
  $('#main').focus({preventScroll:true});window.scrollTo(0,last.startsWith('play/')&&here===returnTo?returnY:0)

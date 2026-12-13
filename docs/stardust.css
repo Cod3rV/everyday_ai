@@ -28,7 +28,7 @@
 .hero .primary:active{box-shadow:inset 0 3px 9px #21184725;transform:translateY(2px)}
 .mission{container-type:inline-size}
 .mission .bookmark{z-index:2}
-.view-object,.mini-btn i,.prize>i:last-child,.view-state{display:inline-flex;align-items:center;gap:5px;background:#08071ca8;border:1px solid #fff6;color:#fff;font-size:.875rem;font-weight:bold;font-style:normal;padding:6px 10px;border-radius:13px;line-height:1.12;box-shadow:0 3px 10px #07062640,0 1px 0 #fff2 inset;backdrop-filter:blur(12px)}
+.view-object,.mini-btn i,.prize>i:not(.dust),.view-state{display:inline-flex;align-items:center;gap:5px;background:#08071ca8;border:1px solid #fff6;color:#fff;font-size:.875rem;font-weight:bold;font-style:normal;padding:6px 10px;border-radius:13px;line-height:1.12;box-shadow:0 3px 10px #07062640,0 1px 0 #fff2 inset;backdrop-filter:blur(12px)}
 .view-object{position:absolute;top:calc(49.14cqw - 50px);left:15px;z-index:2;height:36px;padding:6px 11px 6px 9px}
 .view-object:hover,.view-object:focus-visible{background:var(--tone);color:#131126;border-color:var(--tone);box-shadow:0 2px 14px color-mix(in srgb,var(--tone) 44%,transparent)}
 .aurora,.space-case,.prize{isolation:isolate;background:radial-gradient(ellipse at 48% 53%,color-mix(in srgb,var(--tone) 40%,#150842) 0%,color-mix(in srgb,var(--tone) 13%,#100e31) 46%,#090820 94%);overflow:hidden}
@@ -46,7 +46,7 @@
 .window3d .mini-btn{position:absolute;inset:0 0 0 auto;width:47%;height:100%;display:grid;place-items:center}
 .window3d.demotop .mini-btn .miniature{position:static;inset:auto;z-index:1;mask-image:none;width:100%;height:100%;max-height:132px;object-fit:contain;filter:drop-shadow(0 8px 9px #0b072cb0);transition:scale .35s}
 .mini-btn:hover .miniature,.mini-btn:focus-visible .miniature,.prize:is(:hover,:focus-visible) .miniature{scale:1.11}
-.mini-btn i,.prize>i:last-child{position:absolute;bottom:9px;right:9px;z-index:2;font-size:.78rem;padding:4px 7px;gap:3px}
+.mini-btn i,.prize>i:not(.dust){position:absolute;bottom:9px;right:9px;z-index:2;font-size:.78rem;padding:4px 7px;gap:3px}
 .mini-btn i svg,.prize>i svg{width:15px}
 .mini-btn:focus-visible{outline-offset:-6px}
 .prize{display:grid;place-items:center;width:136px;height:132px;border-radius:20px;position:relative;flex:none;border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);box-shadow:0 8px 25px color-mix(in srgb,var(--tone) 14%,transparent)}
@@ -75,7 +75,7 @@
 .spin-area.ready .miniature{display:none}
 .dial{display:flex;gap:12px;align-items:center;isolation:isolate;font-size:.9rem;color:white}
 .dial>span{text-shadow:0 1px 4px #060416}
-.dial button{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font:400 1.53rem/1 DM;background:#16122e9e;border:1px solid #fff5;color:#fff}
+.dial button{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font:400 1.53rem/1 Roboto;background:#16122e9e;border:1px solid #fff5;color:#fff}
 .dial button:hover{background:#453665}
 .view-copy{padding:20px 26px 24px}
 .view-copy p{margin:7px 0 18px;font-size:1rem}
@@ -136,7 +136,7 @@
  .top .brand img{width:34px;height:34px}
  .prize{width:79px;height:87px;border-radius:15px}
  .prize .miniature{max-height:78px}
- .prize>i:last-child{bottom:3px;right:4px}
+ .prize>i:not(.dust){bottom:3px;right:4px}
  .view-copy .actions{justify-content:space-between}
 }
 @media(max-width:365px){

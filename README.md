@@ -1,4 +1,6 @@
-# AI Learning Room · AI, made playable
+# AI Learning Room
+
+**AI, made playable.**
 
 **What can an AI assistant actually do, and how would you know?** AI Learning Room is a browser-based lab for curious beginners, instructors and teams. Nine short missions let you change a prediction, check a claim and build a useful prompt. Come back after a product update to see which assumptions still hold.
 
@@ -77,6 +79,7 @@ This GitHub edition includes the **December 11, 2026** review snapshot. It runs 
 | File or folder | Contents |
 | --- | --- |
 | [docs/](docs/) | Complete browser application and local artwork |
+| [docs/typography.css](docs/typography.css) | Shared type sizes, reading order and responsive spacing |
 | [docs/catalog.js](docs/catalog.js) and [docs/daily.js](docs/daily.js) | Mission metadata, sources and prompt workshops |
 | [docs/lab.js](docs/lab.js), [docs/lesson.css](docs/lesson.css) and [docs/engine.js](docs/engine.js) | Mission flow, simulations and word generator |
 | [docs/updates.js](docs/updates.js) and [docs/review-data.js](docs/review-data.js) | Claim quiz, review status and dated evidence |
@@ -85,13 +88,21 @@ This GitHub edition includes the **December 11, 2026** review snapshot. It runs 
 | [docs/media/](docs/media/) | Film, transcript, poster and PDF |
 | [tools/](tools/) | Optional release monitor, tests, documentation and media generators |
 
-The illustrations were created for AI Learning Room with generative AI. The film pairs original motion graphics with “Blue Hour,” a gentle electronic instrumental composed for this project. DM Sans and Space Grotesk are bundled with their [font licenses](docs/fonts/). Product names belong to their respective owners. AI Learning Room is an independent teaching project.
+The illustrations were created for AI Learning Room with generative AI. The film pairs original motion graphics with “Blue Hour,” a gentle electronic instrumental composed for this project. Roboto and Space Grotesk are bundled with their [font licenses](docs/fonts/). Product names belong to their respective owners. AI Learning Room is an independent teaching project.
+
+## Typography and lesson checks
+
+Use Space Grotesk for the wordmark, homepage, page headings and mission titles. Use Roboto for questions, choices and results. The header carries the name and the homepage opens with the tagline “AI, made playable.”
+
+Use the mission title for context when a step has a separate question. Put the question in `ask` and the example, if any, in `scene`. On a step with a slider, counter or dice, let the title give the task. The answer choices use the same type size as the examples.
+
+Run `node tools/type-check.mjs` and `node tools/test_learning.mjs` to check all 27 steps. Check the longest prompts, numeric comparisons and navigation at narrow widths and with enlarged text in both themes.
 
 ## Rebuild the visuals
 
 All finished assets ship in the download. The following commands are optional for contributors.
 
 - Run `node tools/test_keepsakes.mjs` to render six views of each model and check that every piece stays inside the frame. Run `node tools/render_thumbs.cjs` with ImageMagick installed to refresh the thumbnails.
-- To render the planet, use Blender 4.3 with `blender -b -t 3 -P tools/brand.py -- 1024 192 brand.png`. The high-resolution emblem is also in [tools/brand.png](tools/brand.png).
+- [tools/brand.png](tools/brand.png) is the master planet. It combines the original Blender design with AI-rendered clouds and gold detailing. To refresh its web copies, use ImageMagick with `convert tools/brand.png -resize 360x360 -quality 94 -define webp:method=6 docs/art/brand.webp` and `convert tools/brand.png -resize 64x64 -quality 96 -define webp:method=6 docs/art/planet-icon.webp`. The original Blender study remains in [tools/brand.py](tools/brand.py).
 - With Python 3.10 or later, Pillow, NumPy, fontTools and FFmpeg with libx264, run `python3 tools/render_intro.py --logo tools/brand.png --audio docs/media/AI-Learning-Room-Intro.mp4 --output renders`. The audio is copied from the included video.
 - With Pillow, fontTools and ReportLab installed, run `python3 tools/render_guide.py` to make a fresh PDF in the repository root.

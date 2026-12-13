@@ -1,9 +1,9 @@
-@font-face{font-family:DM;src:url(fonts/DMSans_400Regular.woff) format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:DM;src:url(fonts/DMSans_700Bold.woff) format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:Space;src:url(fonts/SpaceGrotesk_700Bold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Roboto;src:url(fonts/Roboto_400Regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Roboto;src:url(fonts/Roboto_700Bold.woff) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/SpaceGrotesk_700Bold.woff) format('woff');font-weight:700;font-display:swap}
 :root{color-scheme:dark;--bg:#090a14;--panel:#121421;--high:#1b1e30;--ink:#faf9ff;--sub:#b1b5cf;--pale:#d8d9e8;--violet:#bea6ff;--lilac:#c9b6ff;--mint:#76e6c5;--line:#ffffff1a;--frame:#ffffff29;--tone:var(--violet);--w:min(88%,1264px)}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:var(--bg);font:400 1rem/1.5 DM,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;color:var(--ink);background:var(--bg);font:400 1rem/1.5 Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{font-weight:700;line-height:1.16;letter-spacing:-.036em;text-wrap:balance}h1{font-size:clamp(2.5rem,4vw,4.4rem)}h2{font-size:clamp(1.625rem,2.2vw,2rem)}h3{font-size:1.3rem}
 p{color:var(--sub);line-height:1.56;text-wrap:pretty}
 button,a,select,input,textarea{font:inherit;color:inherit}
@@ -20,7 +20,7 @@ main:focus{outline:none}
 .top,.brand,.topend,nav,.track,.actions,.btn,.iconbtn,.filters,.libhead,.meta,.meta span,.status,.invite,.footinner,.eyebrow,.sheethead,.logrow,.logrow span,.progressintro,.signal,.textbtn{display:flex;align-items:center}
 .top,.sheethead,.libhead,.meta,.footinner{justify-content:space-between}
 .top{min-height:76px;position:relative}
-.brand{gap:8px;font:700 1.88rem/.95 Space,DM,sans-serif;letter-spacing:-.058em}
+.brand{gap:8px;font:700 1.88rem/.95 "Space Grotesk",Roboto,sans-serif;letter-spacing:-.058em}
 .brand img{margin-left:-3px}
 nav{position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:38px}
 nav a{height:100%;display:inline-flex;align-items:center;gap:6px;position:relative;font-size:1rem;font-weight:700;white-space:nowrap;color:#acafc6;letter-spacing:-.012em}
