@@ -7,69 +7,134 @@ const root = fileURLToPath(new URL('../docs/',import.meta.url))
 const files = Array.from(readFileSync(root+'index.html','utf8').matchAll(/<script defer src="([^"]+)"/g),m=>m[1])
 const scripts = files.map(f=>readFileSync(root+f,'utf8')).join('\n')
 const tests = function(){
- for(const m of missions){
-   for(let n=0;n<3;n++){
-     active=m;trial=fresh();trial.step=n;
-     challenge=describe(m,trial)
-     assert.ok(challenge.title&&challenge.desc&&challenge.why)
-     if(m.id==='predict'&&n===0)assert.match(challenge.ask,/^Pick the ending/)
-     else assert.ok(challenge.scene)
-     if(challenge.options)assert.ok(challenge.ask)
-     if(challenge.options){
-       for (let i=0;i<3;i++){
-         trial.choice=i;challenge=describe(m,trial)
-         const answer=answers()
-         assert.equal(answer.includes('data-act="continue"'),i===challenge.good)
-         assert(!answer.includes('undefined'))
-       }
-     }else assert.equal(challenge.test(),false)
+ const text = markup => markup.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()
+ const state = () => describe(active,trial)
+ // Exercise the same state transitions and button gating as the lesson shell.
+ function check(ready){
+   const step=trial.step, where=active.id+' step '+(step+1)
+   const scene=state(), rendered=taskContents(scene,step)
+   assert.ok(scene.title&&scene.html,where)
+   assert.doesNotMatch(rendered,/\b(?:undefined|NaN)\b/,where)
+   assert.equal(scene.ready,ready,where)
+   const next=rendered.match(/<button [^>]*data-act="continue"[^>]*>/)?.[0]
+   assert.ok(next,where)
+   assert.equal(next.includes('hidden'),!ready,where)
+   if(!ready){
+     labAction('continue')
+     assert.equal(trial.step,step,where+' advanced prematurely')
    }
+   return scene
+ }
+ function use(action,value,ready){
+   const before=state().html
+   const candidates=before.match(/<(?:input|button)\b[^>]*>|<select\b[^>]*>[\s\S]*?<\/select>/g)||[]
+   assert.ok(candidates.some(tag=>{
+     if(!tag.includes('data-lab="'+action+'"')||tag.includes(' disabled'))return false
+     if(tag.startsWith('<button'))return value===''||tag.includes('data-value="'+value+'"')
+     if(tag.includes('type="range"')){
+       const min=Number(tag.match(/min="([^"]+)"/)?.[1]), max=Number(tag.match(/max="([^"]+)"/)?.[1])
+       return value>=min&&value<=max
+     }
+     return tag.includes('value="'+value+'"')
+   }),
+     active.id+' step '+(trial.step+1)+' missing '+action+'/'+value)
+   actOnScene(active,trial,action,String(value))
+   const scene=check(ready)
+   // Losing focus or closing the tab should not lose an in-progress choice.
+   record()
+   const restored=restoreTrial(JSON.parse(localStorage.getItem(key)).trials[active.id],active.id)
+   assert.deepEqual(describe(active,restored),scene,'resume '+active.id+' step '+trial.step)
+   trial=restored
+   return scene
+ }
+ let completedSteps=0
+ function next(){
+   const step=trial.step, id=active.id
+   check(true)
+   labAction('continue')
+   assert.equal(trial.step,step+1,id)
+   completedSteps++
+   if(step===2){
+     assert.ok(finished(id))
+     assert.equal(db.trials[id],undefined)
+     assert.match(main.innerHTML,/Mission complete/)
+     const review=main.innerHTML
+     startLab(id)
+     assert.equal(main.innerHTML,review,'review '+id)
+   }else{
+     assert.equal(db.trials[id].step,step+1)
+     assert.match(main.innerHTML,new RegExp('Step '+(step+2)+' of 3'))
+   }
+ }
+ assert.equal(missions.length,9)
+ for(const m of missions){
    assert.ok(existsSync(root+'art/'+m.id+'.webp'))
    assert(summary(m).includes('Mission complete'))
- }
- // Check that the cards give a reason to open each mission without a third heading.
- for(const m of missions){
    const tile=card(m)
    assert.ok(tile.includes(`<h3>${m.title}</h3><p>${m.teaser}</p>`))
    assert(!tile.includes('class="meta"'))
    for(let step=0;step<3;step++){
-     const task=describe(m,{...fresh(),step})
-     assert(task.desc)
+     // Earlier versions kept just a choice index and step. Every step must
+     // still render, even when no new mission-specific controls are saved.
+     const restored=restoreTrial({step,choice:-1},m.id)
+     // Old prediction saves without a gold lead must finish teaching first.
+     assert.equal(restored.step,m.id==='predict'&&step===2?1:step)
+     const task=describe(m,restored)
      assert.notEqual(task.title,m.title)
-     assert.notEqual(task.desc,m.teaser)
-     assert(!task.scene.includes('undefined'))
+     assert.notEqual(task.context,m.teaser)
+     assert.match(task.html,/data-lab=/)
+     assert.doesNotMatch(taskContents(task,step),/\b(?:undefined|NaN)\b/)
    }
  }
- active=byID('predict')
- trial=fresh()
- challenge=describe(active,trial)
- const firstRound=answers().replace(/<[^>]*>/g,' ')
- for (const w of words)assert(firstRound.includes('The sky turns  '+w+'.'))
+ assert.equal(restoreTrial({step:3},'context').step,0)
+ assert.equal(restoreTrial({step:0,choice:1},'predict').memo.pick,1)
+ assert.equal(restoreTrial({step:1},'dinner').memo.phrase,'using only')
+ const resumed=restoreTrial({step:2,n:[3,6,7],draws:Array(30).fill(1),temp:1.1},'predict')
+ assert.deepEqual(resumed.n,[3,6,7])
+ assert.equal(resumed.temp,1.1)
+ assert.ok(resumed.sampled&&describe(byID('predict'),resumed).ready)
+ const invalid=restoreTrial({step:2,n:[-1,NaN,0],draws:[7],temp:0},'predict')
+ assert.deepEqual(invalid.n,[3,6,1])
+ assert.equal(invalid.temp,1)
+ assert.equal(invalid.draws.length,0)
+
+ startLab('predict')
+ const firstRound=text(check(false).html)
+ assert.match(firstRound,/The sky turns/)
+ for(const w of words)assert(firstRound.includes(w))
  assert(!firstRound.includes('temperature'))
- trial.choice=1
- assert(answers().includes('60%'))
- trial.step=1;trial.choice=-1
- challenge=describe(active,trial)
- for(let presses=0;presses<=6;presses++){
-   trial.n[2]=1+presses
-   assert.equal(challenge.test(),presses===6)
-   assert.equal(answers().includes('data-act="continue"'),presses===6)
+ assert.ok(use('pick',0,false).retry)
+ assert.ok(use('pick',2,false).retry)
+ assert.match(use('pick',1,true).feedback,/60%/)
+ next()
+ check(false)
+ for(let presses=1;presses<=6;presses++){
+   use('add','',presses===6)
+   assert.equal(trial.n[2],1+presses)
  }
  assert.equal(percent(odds(trial.n,1)[2]),'43.75%')
+ assert.match(state().feedback,/Two more.*50%/)
+ use('add','',true)
+ assert.match(use('add','',true).html,/9 of 18[\s\S]*50%/)
+ use('remove','',true)
+ use('remove','',true)
  assert(goldLimit({n:[1,20,1]})>20)
- trial.step=2
- challenge=describe(active,trial)
- assert(!challenge.test())
- assert.match(challenge.scene,/class="tune" hidden/)
+ use('remove','',false)
+ use('reset','',false)
+ assert.deepEqual(trial.n,[3,6,1])
+ for(let n=1;n<=6;n++)use('add','',n===6)
+ next()
+ assert.doesNotMatch(check(false).html,/data-lab="temperature"/)
+ const round=use('draw','',true)
+ assert.match(round.html,/data-lab="temperature"/)
+ assert.match(round.html,/Model chance/)
+ assert.match(round.html,/This round/)
  // A sample need not have the same winner as the distribution.
  trial.draws=[...Array(18).fill(1),...Array(11).fill(2),0]
- assert(challenge.test()&&trial.temp===1)
- assert.match(challenge.why(),/11 gold endings/)
- assert.match(challenge.why(),/13\.1 in 30/)
- assert(answers().includes('Finish mission'))
+ assert.match(check(true).feedback,/11 gold endings/)
+ assert.match(state().feedback,/13\.1 in 30/)
+ assert.match(taskContents(state(),2),/Finish mission/)
  // Re-rolling samples the same distribution, including when a count repeats.
- assert.match(challenge.scene,/Model chance/)
- assert.match(challenge.scene,/This round/)
  const repeated={...trial,draws:[]}
  const fixed=odds(repeated.n,repeated.temp)
  for(const gold of [14,14,9]){
@@ -90,18 +155,163 @@ const tests = function(){
  assert(observedCell([1,1,1],0).includes('0%'))
  assert(observedCell([2,2,2],2).includes('100%'))
 
- const context=byID('context'),windowTrial={...fresh(),step:2}
- const visibility=describe(context,windowTrial)
- assert(visibility.scene.includes(contextClues[1])&&visibility.scene.includes('We stopped by the bank.'))
- assert(!visibility.test());windowTrial.window=4;assert(visibility.test())
- for(const q of daily){
-   trial=fresh();active=q
-   for(let s=0;s<3;s++){
-     trial.step=s;trial.choice=q.steps[s].good
-     challenge=describe(q,trial)
-     assert(answers().includes([q.base,...q.steps.slice(0,s+1).map(a=>a.options[a.good])].join(' ')))
+ use('temperature',1.1,false)
+ assert.equal(trial.draws.length,0)
+ assert.equal(trial.previousGold,null)
+ assert.match(state().html,/42\.88%/)
+ use('draw','',true)
+ assert.equal(trial.draws.length,30)
+ next()
+
+ startLab('context')
+ use('meaning','river',false)
+ use('meaning','money',true)
+ use('meaning','money',false)
+ use('meaning','money',true)
+ next()
+ assert.ok(use('clue','check',false).html.includes(contextClues[0]))
+ assert.ok(use('clue','canoe',true).html.includes(contextClues[1]))
+ next()
+ const chat=check(false).html
+ assert(chat.includes(contextClues[1])&&chat.includes('We stopped by the bank.'))
+ use('window',3,false)
+ use('window',4,true)
+ labAction('back')
+ assert.equal(trial.step,1)
+ assert.ok(state().ready&&state().html.includes(contextClues[1]))
+ labAction('continue')
+ use('window',4,true)
+ next()
+
+ startLab('proof')
+ const source=text(check(false).html)
+ assert.match(source,/Friday at 3 pm/)
+ assert.match(source,/Thursday/)
+ for(const correct of ['conflict','unknown','support']){
+   for(const option of ['support','unknown','conflict']){
+     if(option!==correct)assert.ok(use('verdict',option,false).retry)
    }
+   const proof=use('verdict',correct,true)
+   if(trial.step>0)assert.doesNotMatch(proof.html,/Thursday/)
+   if(trial.step===2)assert.match(proof.html,/Room 4 was requested/)
+   next()
  }
+ assert.match(main.innerHTML,/Friday at 3 pm/)
+ assert.doesNotMatch(main.innerHTML,/Thursday|Room 4 is confirmed/)
+
+ startLab('map')
+ use('point','run',false)
+ use('point','party',false)
+ use('point','cafe',true)
+ next()
+ use('energy',80,false)
+ use('group',80,true)
+ next()
+ assert.equal(nearest([80,80],12).index,0)
+ for(let dollars=0;dollars<=12;dollars++){
+   const chosen=nearest([80,80],dollars)
+   assert.ok(discoveryPlaces[chosen.index].cost<=dollars)
+   use('budget',dollars,dollars===5)
+ }
+ assert.match(use('budget',5,true).html,/Over limit/)
+ next()
+
+ startLab('tools')
+ use('inspect-record','request',false)
+ use('inspect-record','draft',true)
+ next()
+ use('inspect-record','received',false)
+ use('inspect-record','wait',true)
+ next()
+ use('inspect-record','number',false)
+ use('inspect-record','seat',false)
+ use('inspect-record','payment',true)
+ use('inspect-record','seat',false)
+ use('inspect-record','seat',true)
+ next()
+
+ startLab('memory')
+ use('trace-color','assistant',false)
+ use('trace-color','you',true)
+ next()
+ use('trace-color','you',false)
+ use('trace-color','saved',true)
+ next()
+ const chatWeights=text(use('weight-demo','chat',false).html)
+ assert.match(chatWeights,/0\.20 to 0\.20/)
+ const trained=text(use('weight-demo','train',true).html)
+ assert.match(trained,/0\.20 to 0\.60/)
+ assert.match(trained,/0\.40 to 0\.70/)
+ assert.equal(text(use('weight-demo','chat',true).html),chatWeights)
+ next()
+
+ startLab('dinner')
+ assert.ok(use('phrase','using',false).retry)
+ use('phrase','using only',true)
+ next()
+ use('servings',4,true)
+ use('time',20,true)
+ assert.match(use('pans',2,true).html,/Serve 4 people in 20 minutes or less with up to two pans/)
+ next()
+ check(false)
+ use('format','steps',true)
+ const recipe=dinnerResult(trial)
+ assert.match(recipe.prompt,/using only/)
+ assert.match(recipe.reply,/6 cups cooked pasta/)
+ assert.equal(recipe.reply.split('\n').length,3)
+ use('format','paragraph',true)
+ const prose=dinnerResult(trial)
+ assert.match(prose.prompt,/one paragraph/)
+ assert.equal(prose.reply,recipe.reply.replace(/^\d\. /gm,'').replaceAll('\n',' '))
+ next()
+ assert.ok(main.innerHTML.includes(esc(prose.prompt)))
+ assert.ok(main.innerHTML.includes(esc(prose.reply)))
+
+ startLab('email')
+ use('spot','thanks',false)
+ use('spot','promise',true)
+ next()
+ use('mail','decline',false)
+ use('mail','follow',true)
+ next()
+ use('tone','warm',true)
+ const friendly=tasksResult(trial,'email')
+ use('tone','formal',true)
+ const formal=tasksResult(trial,'email')
+ assert.notEqual(friendly.reply,formal.reply)
+ assert.match(formal.prompt,/formal/)
+ assert.doesNotMatch(formal.reply,/get back to you|next week/)
+ next()
+ assert.ok(main.innerHTML.includes(esc(formal.prompt)))
+
+ startLab('plan')
+ use('task','photos',false)
+ assert.ok(use('task','desk',false).retry)
+ use('task','photos',false)
+ use('task','coffee',false)
+ use('task','agenda',true)
+ next()
+ use('first','coffee',false)
+ use('first','agenda',true)
+ next()
+ use('adjust','more',false)
+ use('adjust','less',false)
+ use('adjust','less',true)
+ const plan=tasksResult(trial,'plan')
+ assert.match(plan.reply,/^0–10 min · Send the agenda/)
+ assert.match(plan.reply,/20–30 min · Prepare/)
+ next()
+ assert.ok(main.innerHTML.includes(esc(plan.prompt)))
+ assert.equal(completedSteps,27)
+ assert.equal(count(),9)
+ assert.match(main.innerHTML,/All nine missions complete/)
+ assert.equal(Object.keys(db.trials).length,0)
+ assert.deepEqual(JSON.parse(localStorage.getItem(key)).done,db.done)
+ startLab('dinner',true)
+ assert.equal(trial.step,0)
+ check(false)
+ assert.equal(count(),9)
+ db.done=[];db.trials={};db.last=''
  for (let x=1;x<=20;x++) for(let y=1;y<=20;y++)for(let z=1;z<=20;z++)for(const t of [.3,1,1.2,2]){
    const p=odds([x,y,z],t)
    assert.ok(Math.abs(1-p.reduce((a,b)=>a+b,0))<1e-8)
@@ -114,7 +324,7 @@ const tests = function(){
  assert.equal(optionsAt(e,2).find(o=>o.word==='pasta').p,2/3)
  // The practice pass and the app test use the same departure.
  const firstPass=probe('file')
- assert.ok(firstPass.includes('Which detail did the AI invent?'))
+ assert.ok(firstPass.includes('Which detail is missing from the pass?'))
  assert.ok(firstPass.includes('Departure <strong>16:15</strong>'))
  assert.ok(firstPass.includes('<dd>16:15</dd>'))
  assert.equal(inject('{{time}}'),'16:15')
@@ -156,6 +366,13 @@ const tests = function(){
  assert(updates().includes('All updates match your completed missions.'))
  assert(!feedFilters().includes('mineOnly'))
 
- console.log('Passed all mission, sampling, map, word and review checks.')
+ console.log('Passed all 27 mission steps, resume, retry, sampling, prompts, word engine, model check and update tests.')
 }
-runInNewContext(scripts+'\n;('+tests.toString()+')()',{assert,console,existsSync,root,document:{addEventListener(){}},window:{addEventListener(){}},history:{}})
+const main = {}
+const document = {addEventListener(){},querySelector:s=>s==='#main'?main:null}
+const entries = new Map()
+const localStorage = {getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value)}
+runInNewContext(scripts+'\n;('+tests.toString()+')()',{
+ assert,console,existsSync,root,document,main,localStorage,paletteSwitch:()=>'',
+ window:{addEventListener(){},scrollTo(){}},history:{}
+})

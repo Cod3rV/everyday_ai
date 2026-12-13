@@ -1,0 +1,80 @@
+/* Reveal a clue in its original position, directly before the sentence. */
+.ctx-quote,.ctx-story{font-size:1.16rem;line-height:1.55;color:var(--ink)}
+.ctx-prefix{font-weight:700;color:var(--lab-accent);margin-bottom:.35rem}
+.ctx-picker.picks .pick{display:flex;align-items:center;gap:.7rem;flex:1 1 12rem;text-align:start;justify-content:flex-start}
+.ctx-picker svg{flex:none;color:var(--lab-accent)}
+.ctx-picker .ctx-check,.ctx-picker .ctx-seen{margin-inline-start:auto;flex:none;display:grid;place-items:center;width:1.2rem;height:1.2rem}
+.ctx-check{border:1.5px solid var(--control-edge);border-radius:.32rem}
+.ctx-option[aria-pressed=true] .ctx-check{border-color:var(--lab-accent);background:var(--panel)}
+.ctx-chat{display:grid;gap:.55rem}
+.ctx-line{display:flex;justify-content:space-between;align-items:center;gap:.3rem .8rem;flex-wrap:wrap;padding:.75rem 1rem;border:1px dashed var(--control-edge);border-radius:.8rem;color:var(--sub)}
+.ctx-line>span:first-child{flex:1 1 10rem}
+.ctx-visible{color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--lab-accent) 7%,var(--panel));box-shadow:inset 3px 0 var(--lab-accent)}
+.ctx-visibility{font-size:.9rem;font-weight:700}
+.ctx-visible .ctx-visibility{color:var(--lab-accent)}
+.ctx-control,.map-control{display:grid;align-items:baseline;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .45rem;font-size:1rem;font-weight:700;color:var(--pale)}
+.ctx-control b,.map-control b{font-variant-numeric:tabular-nums;color:var(--lab-accent)}
+.learning :is(.map-control,.ctx-control) input[type=range]{grid-column:1/-1;min-width:0;min-height:44px;margin:0;width:100%;accent-color:var(--lab-accent)}
+
+/* Keep a square coordinate system so drawn and computed distances agree. */
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:1rem;container-type:inline-size}
+.map-frame{width:min(100%,19rem);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.55rem .65rem;justify-self:center;margin:0 auto;padding:.6rem .7rem 0 0;color:var(--sub);font-size:.9rem;font-weight:700}
+.map-y{grid-column:1;writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center}
+.map-x{grid-column:2;text-align:center}
+.map-plot{grid-column:2;position:relative;aspect-ratio:1;width:100%;border:1px solid var(--control-edge);border-radius:.7rem;
+ background-color:var(--read-bg,var(--high));background-image:
+ linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px),
+ radial-gradient(ellipse at 70% 19%,color-mix(in srgb,var(--lab-accent) 11%,transparent),transparent 68%);
+ background-size:20% 20%,20% 20%,100% 100%}
+.map-plot>svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.map-plot path{opacity:.63}
+.map-plot .map-star svg path{opacity:1}
+.map-star,.map-place{position:absolute;transform:translate(-50%,50%);display:grid;place-items:center}
+.map-star{color:var(--gold-mark);pointer-events:none;border-radius:50%;background-color:var(--read-bg,var(--high));box-shadow:0 0 12px color-mix(in srgb,var(--gold-mark) 40%,transparent)}
+.map-place{min-width:44px;min-height:44px;color:var(--lab-accent);border-radius:.7rem}
+.map-label{position:absolute;top:calc(50% + 10px);white-space:nowrap;padding:.13rem .3rem;line-height:1.25;font-weight:700;background:var(--read-bg,var(--high));color:var(--ink);border-radius:.5rem}
+.map-place.map-above .map-label{top:auto;bottom:calc(50% + 10px)}
+.map-spot{display:block;background:currentColor;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 16%,transparent)}
+button.map-place .map-label{border:1px solid var(--control-edge);background:var(--panel);box-shadow:0 2px 3px #0001;padding:.23rem .55rem}
+button.map-place:is(:hover,:focus-visible) .map-label,.map-current .map-label{border-color:var(--lab-accent);color:var(--lab-accent);box-shadow:0 0 0 1px currentColor}
+.map-place.map-current .map-spot{box-shadow:0 0 0 3px var(--panel),0 0 0 5px currentColor}
+.map-excluded .map-label{text-decoration:line-through;color:var(--sub)}
+.map-excluded .map-spot{background:var(--panel);color:var(--sub);border:1px dashed currentColor;box-shadow:none}
+.map-controls{display:grid;gap:.7rem;min-width:0}
+.map-match{display:flex;justify-content:space-between;gap:.25rem .6rem;flex-wrap:wrap;color:var(--pale);background:var(--read-bg,var(--high));border-radius:.7rem;padding:.75rem 1rem}
+.map-match strong,.map-note{color:var(--lab-accent)}
+.map-cost{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.3rem .65rem;color:var(--pale);border-top:1px solid var(--line);padding:.55rem 0}
+.map-cost b{font-variant-numeric:tabular-nums;text-align:right;min-width:2.2rem}
+.map-note{font-size:.88rem;font-weight:700}
+.map-out .map-note{color:var(--sub)}
+@media(prefers-reduced-motion:no-preference){
+ .map-star{transition:left .1s ease-out,bottom .1s ease-out}
+ .ctx-line{transition:background .17s ease-in-out,color .17s ease-in-out,box-shadow .17s ease-in-out}
+}
+@container (min-width:33rem){
+ .map-layout{grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:clamp(1.4rem,4vw,2.7rem)}
+}
+@container (max-width:24rem){
+ .ctx-picker.picks .pick{gap:.55rem;flex-basis:100%}
+ .ctx-picker.picks .ctx-clue{flex-basis:7rem}
+ .ctx-line{padding:.6rem .8rem}
+}
+@container (max-width:14rem){
+ .map-frame{font-size:.86rem;padding-inline-end:.4rem;column-gap:.35rem}
+ .map-cost{grid-template-columns:minmax(0,1fr) auto}
+ .map-cost b{grid-row:1;grid-column:2}
+ .map-cost .map-note{grid-column:1/-1}
+ .map-note:empty{display:none}
+ .ctx-picker.picks .ctx-option>svg{display:none}
+}
+@media(forced-colors:active){
+ .map-spot,.map-star{border:1px solid CanvasText}
+ .map-current .map-spot{outline:2px solid Highlight}
+}
+/* Give the movable star room beside the two fixed points on the right. */
+.map-place.map-beside .map-label{top:50%;bottom:auto;right:calc(50% + 12px);transform:translateY(-50%)}
+@container (max-width:12rem){
+ .map-frame{column-gap:.3rem;padding-inline-end:.25rem}
+ .map-frame button.map-place .map-label{padding:.14rem .22rem;font-size:.79rem}
+ .map-frame .map-label{padding:.11rem .16rem;font-size:.79rem}
+}

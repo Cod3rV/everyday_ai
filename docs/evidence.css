@@ -1,0 +1,60 @@
+/* Reality checks. Preserve a legible cue for the active claim in both themes. */
+.ev-review,.ev-demo,.ev-ticket,.ev-stream{container-type:inline-size;overflow-wrap:anywhere}
+.ev-review .caption,.ev-demo .caption,.ev-ticket .caption{display:flex;align-items:center;gap:.45rem;margin:0 0 .45rem}
+.ev-review .ev-rule,.ev-demo .ev-rule{border-block-start:1px solid var(--line);margin-block-start:1.1rem;padding-block-start:1.1rem}
+.ev-review .ev-active{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ev-review .ev-source{color:var(--mint)}
+.ev-verdict.picks .pick{flex:1 1 8.4rem;min-width:0;justify-content:center;padding-inline:.6rem;overflow-wrap:anywhere}
+
+/* Select individual fields on a single studio record. */
+.ev-ticket .caption{border-bottom:1px dashed var(--control-edge);padding-bottom:.9rem;margin-bottom:.9rem}
+.ev-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.ev-fields .pick.ev-entry{display:grid;grid-template-columns:minmax(6rem,24%) minmax(0,1fr) auto;align-items:center;text-align:start;gap:.8rem;padding:.85rem 1rem;width:100%;font-weight:400;line-height:1.45}
+.ev-field,.ev-speaker{font-weight:700;line-height:1.4;font-size:.9rem;color:var(--pale)}
+.ev-indicator{width:1.25rem;height:1.25rem;color:var(--lab-accent);border:1.5px solid var(--control-edge);border-radius:50%;display:grid;place-items:center}
+.ev-square{border-radius:.33rem}
+.ev-entry[aria-pressed=true] .ev-indicator{border-color:currentColor;background:var(--panel)}
+.ev-stream{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.ev-stream .pick.ev-bubble{display:grid;gap:.3rem;justify-items:start;text-align:start;line-height:1.5;font-weight:400;width:fit-content;max-width:88%;min-width:0;overflow-wrap:anywhere;padding:.9rem 1.1rem;justify-self:start;border-radius:1.1rem 1.1rem 1.1rem .25rem}
+.ev-stream .ev-bubble.ev-you{justify-self:end;border-radius:1.1rem 1.1rem .25rem 1.1rem}
+.ev-stream .ev-bubble.ev-saved{width:100%;max-width:none;border-radius:.8rem;border-style:dashed;background:var(--high)}
+.ev-stream .ev-bubble .ev-speaker{display:flex;align-items:center;gap:.36rem;color:var(--lab-accent)}
+.ev-stream .ev-bubble.ev-saved[aria-pressed=true]{border-style:solid}
+.ev-bubble[aria-pressed=true] .ev-speaker:after{content:'✓';padding-left:.3rem}
+
+/* Same examples, independent copies of the tiny model, one training update. */
+.ev-demo .ev-pairs{display:grid;grid-template-columns:1fr 1.4fr;gap:.55rem}
+.ev-pairs span+span{color:var(--pale);padding-left:1rem;border-inline-start:1px solid var(--line)}
+.ev-pairs+.ev-pairs{margin-top:.4rem}
+.ev-weight{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;align-items:center;column-gap:.75rem;font-variant-numeric:tabular-nums}
+.ev-weight+.ev-weight{margin-top:.5rem}
+.ev-word{display:flex;align-items:center;gap:.5rem}
+.ev-word i{width:.8rem;height:.8rem;display:block;border-radius:50%}
+.ev-weight .ev-red{background-color:#ed6a75}
+.ev-weight .ev-teal{background-color:#22baaa}
+.ev-weight .ev-number{min-width:10.6ch;text-align:end}.ev-number span{color:var(--sub);font-size:.93rem}
+.ev-bar{background-color:var(--line);height:.55rem;border-radius:.5rem;overflow:hidden}
+.ev-bar i{display:block;height:100%;border-radius:inherit}
+@container (max-width:26rem){
+ .ev-fields .pick.ev-entry{padding:.65rem .75rem;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .45rem}
+ .ev-field{grid-column:1;grid-row:1}.ev-indicator{grid-column:2;grid-row:1 / span 2}
+ .ev-stream .pick.ev-bubble{max-width:96%;padding:.75rem .9rem}
+}
+@container (max-width:19rem){
+ .ev-demo .ev-pairs{grid-template-columns:minmax(0,1fr);gap:.17rem}
+ .ev-pairs span+span{padding-left:.75rem}
+ .ev-pairs+.ev-pairs,.ev-weight+.ev-weight{margin-top:.8rem}
+ .ev-weight{grid-template-columns:minmax(0,1fr) auto;gap:.25rem}
+ .ev-bar{grid-row:2;grid-column:1 / -1}
+}
+@container (max-width:12rem){
+ .ev-weight{grid-template-columns:minmax(0,1fr)}.ev-weight .ev-number{grid-row:3;min-width:0;text-align:start}
+ .ev-fields .pick.ev-entry{padding:.45rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ev-bar i{transition:width .32s ease-out}
+}
+@container(max-width:27rem){
+ .ev-verdict.picks{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .ev-verdict.picks .pick{min-height:46px;padding:8px 10px}
+}

@@ -166,6 +166,13 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
 #pass-result b{display:block;color:var(--lilac);margin-bottom:3px}
 .pass-example[data-selected="price"] #pass-result b{color:var(--mint)}
 .pass-stage{text-align:center}
+@media(min-width:841px){
+ .pass-example{row-gap:20px}
+ .pass-stage{grid-column:2;grid-row:1 / span 2}
+ .pass-copy{align-self:end}
+ .pass-copy p{margin-bottom:0}
+ .pass-response{align-self:start;min-width:0}
+}
 .pass-stage .fine{margin-top:24px}
 .pass-card{
  margin:auto;width:min(95%,367px);padding:24px;position:relative;color:#211936;text-align:left;
@@ -248,11 +255,10 @@ body{background-image:var(--ground);background-repeat:no-repeat;min-height:100vh
  .pass-copy{display:contents}
  .pass-copy h2,.pass-copy p,.pass-example .eyebrow{margin:0;max-width:none}
  .pass-copy p{margin-top:-5px}
- .pass-stage{grid-row:4}
  .pass-stage .fine{margin-top:14px}
- #pass-result:not(:empty){margin-top:0}
+ #pass-result:not(:empty){margin-top:14px}
  #pass-result:empty{display:none}
- .reply-head{margin-bottom:-7px}
+ .reply-head{margin-bottom:10px}
 }
 @media(max-width:730px){
  :root[data-theme="light"] .hero{background:linear-gradient(155deg,#d7e1ff,#efe8ff 63%,#fff);box-shadow:0 1px 0 var(--line)}

@@ -31,10 +31,10 @@ function statusHelp(){
 let feedMode='all',topicMode='All',quizStep=0,quizAnswers=[];
 const challengeBank=[
  ['An assistant remembered my favorite color. That proves my chat retrained it.',1,'The color could come from the current chat, a saved preference or retrieved history. A single reply can’t identify the mechanism.','memory'],
- ['Can an assistant check a current webpage for me?',2,'A search or browsing tool may be available. Check this chat’s tools, inspect the search activity and open the cited page.','tools'],
+ ['My AI app can open a live webpage in this chat.',2,'A search or browsing tool may be available. Check this chat’s tools, inspect the search activity and open the cited page.','tools'],
  ['A tool can run successfully even when my seat isn’t booked.',0,'The service could return a waitlist or a sold-out notice. The result matters more than the fact that a tool ran.','tools'],
- ['An answer with a citation must be supported by that citation.',1,'A real page can be quoted out of context. Find the exact passage and compare it with the claim.','proof'],
- ['Will a file I attach be available in a new chat?',2,'Access depends on the product, workspace, file location and settings. Try a harmless file in a fresh chat and check the exact detail.','context'],
+ ['If AI includes a citation, the source always backs up the claim.',1,'A real page can be quoted out of context. Find the exact passage and compare it with the claim.','proof'],
+ ['A new chat in my AI app can access the file I attached here.',2,'Access depends on the product, workspace, file location and settings. Try a harmless file in a fresh chat and check the exact detail.','context'],
  ['Changing a sampling setting can change a reply without retraining the model.',0,'The model can stay fixed while the system selects a different continuation. Some apps hide sampling controls.','predict']
 ];
 function openQuiz(fresh=false){
@@ -70,7 +70,7 @@ function reviewNote(e,expanded=false){
  </summary><div class="releasebody"><p>${esc(e.change)}</p><p class="fine">${esc(e.scope)}</p>
  <div class="testhint"><b>Try it</b><p>${esc(e.test)}</p></div>
  <div class="readlinks">${e.lessons.map(id=>`<a href="#play/${id}">${ico('play',14)}${esc(byID(id).title)}</a>`).join('')}
- ${e.probe?`<a href="#check/${e.probe}">${ico('lab',16)}${esc(probes[e.probe].name)}</a>`:''}</div>
+ ${e.probe?`<a href="#check/${e.probe}">${ico('lab',16)}Related practice · ${esc(probes[e.probe].name)}</a>`:''}</div>
  <div class="creditline"><div><a href="${esc(e.url)}" target="_blank" rel="noreferrer">Official source</a><span>${esc(e.category)} · Reviewed ${releaseDay(e.reviewed)}</span></div>
  <button class="btn glass small" data-act="readNote" data-id="${esc(e.id)}">${isRead(e)?'Mark unread':'Mark as read'}</button></div></div>
  </details>`

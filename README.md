@@ -16,7 +16,7 @@ The software uses the MIT License. The original lessons, quizzes, field guide, i
 
 1. Choose **Code**, then **Download ZIP**. Extract the whole folder.
 2. Open [docs/index.html](docs/index.html) in a modern browser. Keep the neighboring folders and scripts in place.
-3. Watch the 48-second opener or choose **Skip intro**. Select **Start first mission** and choose the ending you think the model will favor. Use **+ Add gold** six times. Select **Draw 30 endings**. Compare **Model chance** with **This round**, then select **Roll again**. A roll gives you another sample without changing the odds.
+3. Watch the 48-second opener or choose **Skip intro**. Select **Start first mission** and choose the ending you think the model will favor. Use **+ Add gold** six times. At this point gold leads with 7 of 16 examples (43.75%). The film adds two more to reach 9 of 18 (50%). Select **Draw 30 endings**. Compare **Model chance** with **This round**, then select **Roll again**. A roll gives you another sample without changing the odds.
 
 The missions run locally with no installation, AI account or API key. The opener plays muted on the first home visit in each tab. Select the speaker for music, or use **Replay intro** on the home page. Reduced motion, data saving and some browser policies may require you to press play. Direct mission links skip the film. The [video and guide](docs/start.html) also have their own page. From GitHub’s file viewer, download the files or use the repository’s published Pages site to run the app.
 
@@ -40,15 +40,27 @@ Complete the mission to collect that piece. The planet beside the astronaut’s 
 
 ## Try the boarding pass test
 
-In **Model check**, choose **File reading**. Imagine an AI was asked to use only a boarding pass. It reports a departure time and a ticket price. Compare each part of the reply with the pass and pick the detail that has no support. Then download that same fictional pass and try the prompt in your own AI app. The first pass shows 16:15, just like the film. The time changes on repeat tests after you log a result.
+In **Model check**, choose **File reading**. Imagine an AI was asked to use only a boarding pass. It reports a departure time and a ticket price. Compare each part of the reply with the pass and pick the detail that has no support. Expand **Try this in your AI app** to download the same fictional pass and copy the test prompt. After you run it, open **Log this run** to record what happened. The first pass shows 16:15, just like the film. The time changes on repeat tests after you log a result.
 
 ## Pick a learning goal
 
 | Goal | Missions | What you practice |
 | --- | --- | --- |
 | AI literacy | The prediction game · Context is everything · A map of meaning | Change word odds, adjust a context window and explore similarity with two dimensions. |
-| AI judgment | Spot the hallucination · Did AI really do it? · How did it remember? | Distinguish missing evidence from a contradiction, a draft from a receipt, and stored context from training. |
+| AI judgment | Spot the hallucination · Did AI really do it? · How did it remember? | Distinguish missing evidence from a contradiction, a draft from a confirmed reservation, and stored context from training. |
 | AI fluency | Fridge remix · Inbox rescue · Clear the clutter | Specify constraints, choose commitments and check a plan against the time available. |
+
+Each topic has three missions. Choose a topic to keep **Next mission** and **Surprise me** within it. At the end of a mission, open **Try a new example** to apply the idea in a different setting. The answers give immediate feedback. They are optional and do not change your flight log.
+
+The [scenario review](tools/AI-Learning-Room-Scenario-Review.pdf) gives facilitators a fresh question for every mission and describes what to listen for in an explanation. The review records a walkthrough. Test with learners before drawing conclusions about comprehension.
+
+### Try the three everyday missions
+
+- **Fridge remix** lets you change one phrase in a recipe request. Set the servings, time and cookware, then compare a paragraph with a numbered recipe.
+- **Inbox rescue** starts with a promise you didn’t mean to make. Select it in the draft, adjust the instructions and compare two tones.
+- **Clear the clutter** gives you 30 minutes before a call. Choose three tasks, put the agenda first and repair an overbooked schedule.
+
+Finish any of these missions to copy the prompt you built. Reopen it from the mission library to find that prompt again. **Play again** lets you experiment with different choices.
 
 **Bonus lab.** Finish The prediction game to open Word engine. Give it two or three lines of your own and select a generated word to see its counts. Rewind to explore a different branch.
 
@@ -62,7 +74,7 @@ In **Model check**, choose **File reading**. Imagine an AI was asked to use only
 
 ## What the lab simulates
 
-The prediction lab uses counts and weighted sampling. Word engine learns neighboring words. The activity map computes straight-line distances between hand-placed points. These small models make individual mechanisms visible. They cannot demonstrate the internal state or full capabilities of a commercial AI system. The other missions use written examples. Each debrief explains the limits and links to further reading.
+The prediction lab uses counts and weighted sampling. Word engine learns neighboring words. The activity map computes straight-line distances between hand-placed points. These small models make individual mechanisms visible. They cannot demonstrate the internal state or full capabilities of a commercial AI system. In **How did it remember?**, two color weights each take a training step toward a target of 1. The chat comparison starts from the original weights and leaves them unchanged. This toy calculation illustrates a difference between prompting and training. The remaining scenes use scripted examples, editable drafts and a time budget. Each debrief explains the limits and links to further reading.
 
 AI Learning Room has no analytics, tracking scripts or AI service calls. External sources open only when selected. Anything you paste into another AI service is subject to its own policies. Use fictional or public information.
 
@@ -80,7 +92,11 @@ This GitHub edition includes the **December 11, 2026** review snapshot. It runs 
 | --- | --- |
 | [docs/](docs/) | Complete browser application and local artwork |
 | [docs/typography.css](docs/typography.css) | Shared type sizes, reading order and responsive spacing |
-| [docs/catalog.js](docs/catalog.js) and [docs/daily.js](docs/daily.js) | Mission metadata, sources and prompt workshops |
+| [docs/catalog.js](docs/catalog.js) | Mission metadata and sources |
+| [docs/predict.js](docs/predict.js) and [docs/discover.js](docs/discover.js) | Word counts, sampling, context clues and activity mapping |
+| [docs/evidence.js](docs/evidence.js) | Claims, booking records, saved preferences and the training comparison |
+| [docs/daily.js](docs/daily.js) and [docs/tasks.js](docs/tasks.js) | Dinner prompt, email editor and timed schedule |
+| [docs/missions.css](docs/missions.css) | Shared lesson styles and the prediction and dinner controls |
 | [docs/lab.js](docs/lab.js), [docs/lesson.css](docs/lesson.css) and [docs/engine.js](docs/engine.js) | Mission flow, simulations and word generator |
 | [docs/updates.js](docs/updates.js) and [docs/review-data.js](docs/review-data.js) | Claim quiz, review status and dated evidence |
 | [docs/miniatures.js](docs/miniatures.js), [docs/keepsakes.js](docs/keepsakes.js) and [docs/stardust.css](docs/stardust.css) | Local 3D models, rotation controls, collection and motion |
@@ -92,11 +108,20 @@ The illustrations were created for AI Learning Room with generative AI. The film
 
 ## Typography and lesson checks
 
-Use Space Grotesk for the wordmark, homepage, page headings and mission titles. Use Roboto for questions, choices and results. The header carries the name and the homepage opens with the tagline “AI, made playable.”
+Use Space Grotesk for the wordmark, homepage, page headings and mission titles. Use Roboto for instructions, choices and results. The header carries the name and the homepage opens with the tagline “AI, made playable.”
 
-Use the mission title for context when a step has a separate question. Put the question in `ask` and the example, if any, in `scene`. On a step with a slider, counter or dice, let the title give the task. The answer choices use the same type size as the examples.
+Keep the mission name beside progress. Each scene has one main heading in `title`, an optional `context` sentence and interactive `html`. Use `feedback` for the consequence of a choice. Only allow the next step when `ready` is true. Keep choices in `t.memo` for resume and backward navigation. The shell in `lab.js` updates controls in place so the learner can keep moving a slider or using the keyboard.
 
-Run `node tools/type-check.mjs` and `node tools/test_learning.mjs` to check all 27 steps. Check the longest prompts, numeric comparisons and navigation at narrow widths and with enlarged text in both themes.
+Run the offline checks from the project root with Node.js 20 or newer.
+
+```sh
+node tools/type-check.mjs
+node tools/test_learning.mjs
+node tools/test_scenarios.mjs
+node tools/test_extras.mjs
+```
+
+These cover the 27 steps, the nine optional examples, topic navigation, variations of the daily tasks, the six claims, three model checks and Word engine. The tests use local samples and simulated observations. They do not call an AI service. Check the longest prompts, numeric comparisons and navigation at narrow widths and with enlarged text in both themes.
 
 ## Rebuild the visuals
 

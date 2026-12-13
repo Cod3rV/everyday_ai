@@ -292,11 +292,11 @@ window.addEventListener('DOMContentLoaded',()=>{
    if(button&&!button.contains(e.relatedTarget)&&activeScene?.root?.classList.contains('aurora'))clear()
  });
  main.addEventListener('click',e=>{
-   const choice=e.target.closest('[data-act="choose"]');
+   const choice=e.target.closest('[data-lab]');
    if(!choice||reduced.matches)return;
    requestAnimationFrame(()=>{
     const target=main.querySelector('.mini-btn');
-    if(!target||!main.querySelector('.answer.yes'))return;
+    if(!target||!main.querySelector('.advance:not([hidden])'))return;
     const s=enter(target,target.dataset.id);
     if(s){s.reward=performance.now();if(!queued)queued=requestAnimationFrame(roll)}
    })

@@ -149,7 +149,7 @@ lines(['In nine short missions, you’ll change how a tiny model predicts a word
 for k,(name,head,desc) in enumerate([
     ('predict','How AI works',['Change the examples and','watch the odds shift.']),
     ('proof','Reality checks',['Can you tell a draft from','a confirmed booking?']),
-    ('dinner','Everyday AI',['Turn leftover pasta into a','15-minute meal for two.'])]):
+    ('dinner','Everyday AI',['Build a recipe prompt with','time and ingredient limits.'])]):
     x=left+k*181
     art(name,x,302,166,84,8)
     string(head,x,408,14,'Head',ink)
@@ -175,8 +175,8 @@ rule(248,61,551,'#44426C')
 countrow(267,[3,6,7],('AFTER SIX MORE GOLD EXAMPLES','16 examples'),'43.75%')
 string('Each bead is one sentence. The intro film adds eight gold sentences, bringing gold to 9 of 18.',61,332,10.5,'Body','#CCCBE6')
 step(1,374,'Pick blue.','Six sentences say “The sky turns blue.” Three end in pink and one ends in gold.')
-step(2,419,'Select + next to gold six times.','Each tap adds “The sky turns gold.” Now 7 of 16 sentences end in gold and 6 end in blue.')
-step(3,464,'Choose “Draw 30 endings.”','Compare “Model chance” with “This round” for gold. Draw again and see what changes.')
+step(2,419,'Select “+ Add gold” six times.','Each tap adds “The sky turns gold.” Now 7 of 16 sentences end in gold and 6 end in blue.')
+step(3,464,'Choose “Draw 30 endings” to start.','Compare “Model chance” with “This round” for gold. Select “Roll again” for a new sample.')
 rect(42,501,528,88,pale,10)
 string('Why does gold’s chance stay the same?',58,523,13.25,'Strong',purple)
 lines(['Drawing leaves the examples unchanged, so gold has a 43.75% chance on each draw.',
@@ -196,17 +196,17 @@ title('Does that still work in my app?',107)
 lines(['A new feature can appear in release notes before it reaches your account. In Updates,',
        'open a dated source, see which lessons it affects and try the six-claim quiz.'],42,132,12.3,17)
 title('Run a test in Model check',188,20.3)
-lines(['Copy a prompt into your own AI app. Use public or fictional information because',
-       'the service may retain it. AI Learning Room runs separately.'],42,211,12.05,16.2)
+lines(['Choose File reading and practice with the example below. To try your own AI app,',
+       'download the fictional pass, attach it in a new chat and paste the test prompt.'],42,211,12.05,16.2)
 gradient(42,246,528,174,'#13132F','#292055',12)
 label('FILE READING',59,269,lav)
 string('The boarding pass test',59,295,18.2,'Head',white)
-lines(['Download the fictional pass and attach it to a',
-       'new chat. Ask, “Using only this pass, when do',
-       'I leave and what did I pay?”'],59,318,11.8,15.8,'#F1EFFF',286)
-string('Suppose it replies, “16:15 and $349.”',59,375,11.95,'Strong',mint)
-lines(['You can verify 16:15. The pass lists no fare, so',
-       'the $349 price is a hallucination.'],59,392,11.5,14,'#F4F3FF',286)
+lines(['You ask an AI assistant, “Using only this pass,',
+       'when do I leave and what did I pay?”',
+       'The assistant replies, “16:15 and $349.”'],59,318,11.8,15.8,'#F1EFFF',286)
+string('Which detail is missing from the pass?',59,375,11.95,'Strong',mint,maxwidth=286)
+lines(['The pass confirms 16:15. It shows no price,',
+       'so the assistant should say the fare is unknown.'],59,392,11.5,14,'#F4F3FF',286)
 # A precise vector facsimile of the first fictional practice pass.
 rect(354,266,201,141,'#100F27',9)
 rect(351,263,201,141,'#F7F6FF',9)

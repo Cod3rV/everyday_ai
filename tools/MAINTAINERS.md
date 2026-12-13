@@ -50,4 +50,7 @@ See [Review format](REVIEW-FORMAT.md). At the repository root, run the Python st
 ```sh
 python3 -B tools/check_snapshot.py
 node tools/test_learning.mjs
+node tools/test_scenarios.mjs
+node tools/test_extras.mjs
+node tools/type-check.mjs
 ```

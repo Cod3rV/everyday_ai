@@ -39,7 +39,7 @@ function workshop(){
  <p class="lede">Build a text generator that remembers just one word at a time. Try a sample or teach it a few sentences of your own.</p>
  <div class="wordgrid">
  <div class="testbox testpad"><h2>Training text</h2>
- <p>Repeat a line to give its words more weight. For a surprise, use the same word in two different sentences.</p>
+ <p>Repeat a line to count its word pairs again. Use the same word in two different sentences to give it a choice of endings.</p>
  <div class="actions samples">${['Space','Kitchen','Forest'].map((label,i)=>`<button class="filter" data-act="sampleText" data-id="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}</div>
  <textarea id="corpus" aria-label="Training sentences" spellcheck="false" maxlength="1800" rows="7">${corpora[0]}</textarea>
  <button class="btn primary" data-act="train" id="train">${ico('lab',19)}Train on my text</button>
@@ -57,7 +57,7 @@ function engineView(){
  <div class="chain" aria-live="polite">${i?e.path.map((word,j)=>`<button data-act="token" data-id="${j}" title="Inspect this choice">${esc(word===STOP?'· stop':word)}</button>`).join(''):'<p>Your sentence will appear here.</p>'}</div>
  <div class="actions"><button class="btn primary small" data-act="one" ${end||limit?'disabled':''}>${ico('dice',18)}Draw one</button><button class="btn glass small" data-act="generate">${ico('spark',16)}${end||limit?'Generate again':'Generate sentence'}</button></div>
  <div class="smallhead">${prompt}</div>
- ${end?'<p>'+(seen?'That sentence appeared in the training text. Try another draw to see whether the pieces recombine.':'A new combination! Every pair appeared in the examples, but the whole sentence didn’t.')+'</p>':limit?'<p>We stopped here. Repeated word pairs can keep the model looping.</p>':`<p class="fine">Pick an option to steer the sentence, or draw from these odds.</p><div class="oplist">${possible.map((op,index)=>`<button data-act="force" data-id="${index}" style="--prob:${op.p*100}%"><span>${esc(op.word===STOP?'End sentence':op.word)}</span><small>${op.count} / ${op.n}</small><strong>${(op.p*100).toFixed(1)}%</strong></button>`).join('')}</div>`}
+ ${end?'<p>'+(seen?'That sentence appeared in the training text. To give the model another path, add a line that follows one of these words with a different word.':'A new combination! Every pair appeared in the examples, but the whole sentence didn’t.')+'</p>':limit?'<p>We stopped here. Repeated word pairs can keep the model looping.</p>':`<p class="fine">Pick an option to steer the sentence, or draw from these odds.</p><div class="oplist">${possible.map((op,index)=>`<button data-act="force" data-id="${index}" style="--prob:${op.p*100}%"><span>${esc(op.word===STOP?'End sentence':op.word)}</span><small>${op.count} / ${op.n}</small><strong>${(op.p*100).toFixed(1)}%</strong></button>`).join('')}</div>`}
  ${i?'<p class="fine">Select any generated word to inspect its odds or rewind.</p>':''}`
 }
 function redrawEngine(){

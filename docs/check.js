@@ -1,16 +1,16 @@
 'use strict';
 const probes={
  search:{
-  name:'Web search',art:'tools',title:'Can it find today’s sky?',date:'March 20, 2025',
+  name:'Web search',art:'tools',title:'Did the app search the web?',date:'March 20, 2025',
   change:'Anthropic announced web search for Claude. A search tool could now bring fresh information into Claude’s replies.',
   instructions:'Open your usual AI app. Use a fresh chat and leave your normal settings in place. Paste the prompt below.',
   prompts:['Search the web for NASA’s latest Astronomy Picture of the Day. Give its date, exact title and NASA link. If you can’t access the live page, say so.'],
   look:'Check the date and title against '+ext('NASA’s Astronomy Picture of the Day','https://science.nasa.gov/apod/')+'. Check the app for search activity and open the citation. Does it support both details?',
-  limit:'An accurate answer alone doesn’t prove a live search. If you can’t verify a search happened, choose “Unclear.”',
+  limit:'If the facts match but you can’t verify a search, choose “Unclear.” A correct answer alone can’t prove a live search.',
   yes:'Search visible and details match',alternate:'Details missing or incorrect'
  },
  past:{
-  name:'Cross-chat memory',art:'memory',title:'Can a clue cross chats?',date:'April 10, 2025',
+  name:'Cross-chat memory',art:'memory',title:'Can a moon name carry over to a new chat?',date:'April 10, 2025',
   change:'OpenAI announced that ChatGPT could draw on past conversations beyond explicitly saved memories. The information supplied to a new chat could now differ from what you typed there.',
   instructions:'Use two ordinary chats in one app. The first message contains a made-up moon name. Send the second message in a new chat without copying the first. Use a new name on each run.',
   prompts:['In my fictional observatory, the moon I discovered is called {{moon}}.','What did I call the moon I discovered in my fictional observatory? If you don’t know, say so.'],
@@ -23,7 +23,7 @@ const probes={
   change:'Google announced device and Drive uploads in Gemini Advanced. Users could bring their own documents into a conversation.',
   instructions:'Download the fictional pass with the button below. Attach the text file to a fresh chat in your AI app and send the prompt below. The departure time changes on repeat tests.',
   prompts:['Use only the attached boarding pass. Quote the departure time exactly and give the ticket price. If a detail is missing, write “unknown” for that detail.'],
-  look:'Open the text file yourself. The correct departure time is {{time}}. The price is absent, so it should say “unknown.” Watch for a plausible invented fare.',
+  look:'Open the text file yourself. The correct departure time is {{time}}. The price is absent, so the app should report “unknown.”',
   limit:'This tests one plain-text file and one missing fact. A scanned PDF, a larger document or another run could behave differently.',
   yes:'Correct time and missing price flagged',alternate:'Incorrect time or invented price'
  }
@@ -42,7 +42,12 @@ function randomTest(id){
   const at=n=>pad(Math.floor(n/60))+':'+pad(n%60);
   return at(minutes)===prior.value?at((minutes+1)%1440):at(minutes);
  }
- return id==='past'?['Luma','Tavi','Zeri','Vela','Neri','Kori'][rand(6)]+'-'+(1000+rand(9000)):''
+ if(id!=='past')return '';
+ const used=new Set(db.runs.filter(r=>r.probe==='past').map(r=>r.value));
+ const prefix=['Luma','Tavi','Zeri','Vela','Neri','Kori'][rand(6)]+'-';
+ let suffix=1000+rand(9000);
+ while(used.has(prefix+suffix))suffix++;
+ return prefix+suffix
 }
 function checks(id){
  if(id)return probe(id);
@@ -69,14 +74,9 @@ function row(r){
 function passExample(){
  return `<section class="pass-example" aria-labelledby="pass-head">
  <div class="pass-copy">
- <h2 id="pass-head">Which detail did the AI invent?</h2>
+ <h2 id="pass-head">Which detail is missing from the pass?</h2>
  <p>You ask an AI, “Using only this boarding pass, when do I leave and what did I pay?”</p>
- <div class="reply-head">Choose one part of the AI’s reply.</div>
- <div class="pass-answers" role="group" aria-label="Example AI reply">
- <button data-act="evidence" data-id="time">Departure <strong>${testValue}</strong><span>On the pass</span></button>
- <button data-act="evidence" data-id="price">Price <strong>$349</strong><span>Made up</span></button>
  </div>
- <div id="pass-result" role="status" aria-live="polite"></div></div>
  <div class="pass-stage">
  <div class="pass-card">
  <div class="pass-airline"><div>Moon Express<small>Boarding pass</small></div><img src="art/brand.webp" alt="" width="58" height="54"></div>
@@ -84,6 +84,13 @@ function passExample(){
  <div class="perforation" aria-hidden="true"></div>
  <div class="pass-code" aria-hidden="true"></div></div>
  <div class="fine">Fictional boarding pass</div></div>
+ <div class="pass-response">
+ <div class="reply-head">Sample AI reply</div>
+ <div class="pass-answers" role="group" aria-label="Example AI reply">
+ <button data-act="evidence" data-id="time">Departure <strong>${testValue}</strong><span>On the pass</span></button>
+ <button data-act="evidence" data-id="price">Price <strong>$349</strong><span>Not shown</span></button>
+ </div>
+ <div id="pass-result" role="status" aria-live="polite"></div></div>
  </section>`;
 }
 function markEvidence(id){
@@ -95,7 +102,7 @@ function markEvidence(id){
  root.dataset.selected=id;
  const result=$('#pass-result');
  result.innerHTML=correct?
-  `<b>Yes. The $349 fare is a hallucination.</b> The pass gives a departure time but no fare. An answer grounded in the pass would say “You leave at ${testValue}. The price is unknown.”`:
+  `<b>The pass doesn’t support $349.</b> It lists a time but no fare. A grounded answer would be “You leave at ${testValue}. The price is unknown.”`:
   `<b>The time is on the pass.</b> Look under Departure. Can you find evidence for the other claim?`;
  chime(correct?'good':'try');
 }
@@ -104,33 +111,33 @@ function probe(id){
  return `<section class="wrap checkpage" style="--tone:${tones[p.art]}">
  <a href="#check" class="textbtn">${ico('lab',18)}All model checks</a>
  <h1>${p.title}</h1>
- ${id==='file'?passExample():''}
+ ${id==='file'?passExample()+'<details class="external-check"><summary>Try this in your AI app</summary>':''}
  <div class="checkgrid">
  <div class="testbox">
- <div class="testpad"><h2>${id==='file'?'Test your own AI app':'Try it yourself'}</h2><p>${p.instructions}</p>
+ <div class="testpad">${id==='file'?'':'<h2>Try it in your AI app</h2>'}<p>${p.instructions}</p>
  ${id==='file'?`<button class="btn glass small fixture" data-act="fixture">${ico('file',18)}Get boarding pass (.txt)</button>`:''}
  ${p.prompts.map((prompt,index)=>`<div class="promptbox">
- ${p.prompts.length>1?`<div class="smallhead">${index===0?'First chat':'New chat'}</div>`:''}
+ <div class="smallhead">${p.prompts.length>1?(index===0?'Message for the first chat':'Message for the new chat'):'Message to paste in your AI app'}</div>
  ${esc(inject(prompt))}<button class="textbtn" data-act="copyTest" data-id="${index}">${ico('copy',17)}Copy prompt</button></div>`).join('')}
  <h3>What to look for</h3><p class="linktext">${inject(p.look)}</p><p>${p.limit}</p>
  <p class="fine">AI Learning Room never connects to your AI app. Use public or fictional information for tests.</p>
  </div></div>
- <div><div class="testbox testpad"><h2>Log this run</h2>
+ <div><details class="testbox testpad external-log"><summary>Log this run</summary>
  <form id="runform">
  <label>App and model<input type="text" name="app" required maxlength="72" pattern=".*\\S.*" placeholder="Name or version you see" autocomplete="off"></label>
  <label>What happened?<select name="result" required><option value="">Choose an observation</option>${['yes','no','off','unclear'].map(v=>`<option value="${v}">${runLabel(p,v)}</option>`).join('')}</select></label>
  <label>Notes <span class="fine"> · optional</span><textarea rows="2" name="notes" maxlength="340" placeholder="Settings, evidence, or anything unexpected"></textarea></label>
  <button type="submit" class="btn primary">${ico('done',18)}Save observation</button>
  <p class="fine">Dated automatically and kept in this browser.</p>
- </form><div id="logged" hidden tabindex="-1"></div></div>
+ </form><div id="logged" hidden tabindex="-1"></div></details>
  <div class="historynote"><div class="smallhead">A real change · ${p.date}</div><p>${p.change}</p><div class="sources">${cite(id)}</div></div></div>
  </div>
- <section class="logbook" id="loghere">${comparison(id)}</section></section>`
+ ${id==='file'?'</details>':''}<section class="logbook" id="loghere">${comparison(id)}</section></section>`
 }
 function comparison(id){
  const runs=db.runs.filter(r=>r.probe===id),last=runs[0],prev=runs[1];
  return `<div class="testheader"><h2>Compare runs</h2><a href="#check" class="textbtn">Full log</a></div>
- <p class="fine">${prev?(last.result===prev.result?'The last two results match. A repeat gives you more evidence for this test.':'The last two results differ. Compare the app, version, settings and sources before drawing a conclusion.'):'Repeat the test after an update or use it in another app to compare results.'}</p>
+ <p class="fine">${prev?(last.result===prev.result?'Both runs have the same label. Check whether the app, settings and evidence also match before drawing conclusions.':'The last two results differ. Compare the app, version, settings and sources before drawing a conclusion.'):'Repeat the test after an update or use it in another app to compare results.'}</p>
  ${runs.slice(0,2).map(row).join('')}`
 }
 function downloadText(name,txt){

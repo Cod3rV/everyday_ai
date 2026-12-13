@@ -12,7 +12,53 @@ const finished=id=>db.done.includes(id);
 const starred=id=>db.marks.includes(id);
 const count=()=>missions.filter(m=>finished(m.id)).length;
 const nextID=()=>missions.find(m=>!finished(m.id))?.id||'predict';
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{toast('Storage unavailable. Changes will only last for this visit.')}}
+// Each lesson saves only its own progress. Merge a newer snapshot before writing
+// so work in another tab survives even if its storage event is still queued.
+let roomRevision=JSON.stringify(db);
+function reconcileProgress(prior,current,incoming){
+ const merged={...incoming};
+ for(const name of new Set([...Object.keys(prior),...Object.keys(current)])){
+  const a=prior[name],b=current[name];
+  if(JSON.stringify(a)===JSON.stringify(b))continue;
+  if(['trials','projects','read'].includes(name)){
+   const target={...(incoming[name]||{})};
+   for(const id of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){
+    if(JSON.stringify(a?.[id])===JSON.stringify(b?.[id]))continue;
+    if(b?.[id]===undefined)delete target[id];else target[id]=b[id]
+   }
+   merged[name]=target
+  }else if(['marks','done'].includes(name)){
+   const removed=(a||[]).filter(id=>!b.includes(id));
+   const added=b.filter(id=>!(a||[]).includes(id));
+   merged[name]=[...new Set([...(incoming[name]||[]).filter(id=>!removed.includes(id)),...added])]
+  }else merged[name]=b
+ }
+ return merged
+}
+function save(){
+ try{
+  const remote=localStorage.getItem(key);
+  if(remote&&remote!==roomRevision)db=reconcileProgress(JSON.parse(roomRevision),db,JSON.parse(remote));
+  const value=JSON.stringify(db);
+  localStorage.setItem(key,value);roomRevision=value
+ }catch{toast('Storage unavailable. Changes will only last for this visit.')}
+}
+window.addEventListener('storage',event=>{
+ if(event.key!==key)return;
+ try{
+  const value=localStorage.getItem(key);
+  if(value===roomRevision)return;
+  db=value?JSON.parse(value):{done:[],marks:[],sound:false,runs:[],trials:{},last:''};
+  roomRevision=JSON.stringify(db);
+  // Never replace a learner's open task or a partially filled form.
+  if(here==='explore'&&!$('#sheet')?.open&&!$('#curtain')?.open){
+   const focus=document.activeElement;
+   if(!focus||focus===document.body||focus===document.querySelector('#main')){
+    header();$('#main').innerHTML=explore()
+   }
+  }
+ }catch{}
+});
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(notice);notice=setTimeout(()=>t.classList.remove('on'),2600)}
 function chime(type='tap'){
  if(!db.sound)return;
@@ -50,7 +96,7 @@ function bookmark(id){
 function card(m){
  const {id}=m,inProgress=db.trials[id]!==undefined;
  return `<article class="mission" data-module="${id}" style="--tone:${tones[id]}">
- <a href="#play/${id}" aria-label="${inProgress?'Resume ':finished(id)?'Review ':''}${m.title}. ${m.teaser} ${m.time} minutes">
+ <a href="#play/${id}" aria-label="${inProgress?'Resume ':finished(id)?'Review ':''}${m.title}${m.title.endsWith('?')?'':'.'} ${m.teaser} ${m.time} minutes">
  <div class="cover"><img class="painting" alt="" src="art/${id}.webp" width="552" height="309" ${missions.indexOf(m)>2?'loading="lazy"':''}>
  <div class="aurora">${sparkles(17)}${miniature(id)}</div>
  ${finished(id)||inProgress?`<span class="status">${ico(inProgress?'play':'check',16)}${inProgress?'In progress':'Complete'}</span>`:''}</div>
@@ -58,9 +104,20 @@ function card(m){
  <button class="view-object" data-act="inspect" data-id="${id}" aria-label="View ${esc(m.title)} in 3D" title="View in 3D">${cubeIcon}3D</button></article>`
 }
 function filters(){return topics.map((t,i)=>`<button class="filter" data-act="filter" data-id="${i}" aria-pressed="${filter===i}"><span>${t}</span><span class="shorttopic">${['All','Concepts','Checks','Daily tasks'][i]}</span></button>`).join('')}
-function missionCards(){return missions.filter(m=>!filter||m.topic===filter).map(card).join('')}
+const visibleMissions=()=>missions.filter(m=>!filter||m.topic===filter);
+function missionCards(){return visibleMissions().map(card).join('')}
+function surpriseMission(){
+ const visible=visibleMissions(),todo=visible.filter(m=>!finished(m.id)),pool=todo.length?todo:visible;
+ return pool[Math.floor(Math.random()*pool.length)].id
+}
+function heroMission(){
+ const pool=visibleMissions();
+ const last=pool.find(m=>m.id===db.last&&db.trials[m.id])||pool.find(m=>db.trials[m.id]);
+ const chosen=last||pool.find(m=>!finished(m.id))||pool[0];
+ const label=last?'Resume mission':finished(chosen.id)?'Play again':pool.some(m=>finished(m.id))?'Next mission':'Start first mission';
+ return `<a class="btn primary" href="#play/${chosen.id}" data-hero="${chosen.id}">${ico('play',20)}${label}</a>`
+}
 function explore(){
- const chosen=db.trials[db.last]?db.last:nextID();
  return `<section class="hero">
  <div class="sky"><div class="scene"><img src="art/astronaut.webp" width="2172" height="724" fetchpriority="high" alt=""><div class="glint"></div><canvas class="meteor" aria-hidden="true"></canvas></div>
  <div class="stars">${Array.from({length:37},(_,i)=>`<i style="left:${(i*43.57)%99}%;top:${(i*37+11)%92}%;animation-delay:-${(i*.43)%4}s"></i>`).join('')}</div></div>
@@ -69,7 +126,7 @@ function explore(){
  <div class="wrap herocontent">
  <h1>AI, made <em>playable.</em></h1>
  <p>Train a tiny model, spot a hallucination, and test what AI can actually do in nine short missions.</p>
- <div class="actions"><a class="btn primary" href="#play/${chosen}" data-hero="${chosen}">${ico('play',20)}${db.trials[chosen]?'Resume mission':count()===9?'Play again':count()?'Next mission':'Start first mission'}</a><button class="btn glass" data-replay>${ico('time',19)}Replay intro</button></div>
+ <div class="actions">${heroMission()}<button class="btn glass" data-replay>${ico('time',19)}Replay intro</button></div>
  </div>
  <button class="showcase" data-act="progress"><span class="stacked">${['predict','proof','tools'].map(k=>miniature(k)).join('')}</span><span>3D keepsakes</span>${ico('spark',16)}</button>
  </section>
@@ -108,7 +165,7 @@ function progress(){
  ${missions.map(m=>`<a class="logrow" href="#play/${m.id}"><img src="art/${m.id}.webp" alt=""><b>${m.title}</b><span>${db.trials[m.id]?'Resume':finished(m.id)?ico('check',21)+' Done':'Start'}</span></a>`).join('')}`)
 }
 function about(){
- showSheet('About AI Learning Room',`<p>AI Learning Room explores language models and the apps built around them. Other kinds of AI work differently.</p><h3>How the missions work</h3><p>The prediction game computes word probabilities from sample counts. The Word engine learns pairs of words from the text you provide. The meaning map calculates distances between hand-placed points. The other lessons use fictional cases and written examples. No chatbot is generating these responses.</p>
+ showSheet('About AI Learning Room',`<p>AI Learning Room explores language models and the apps built around them. Other kinds of AI work differently.</p><h3>How the missions work</h3><p>The prediction game computes word probabilities from sample counts. The Word engine learns pairs of words from the text you provide. The meaning map calculates distances between hand-placed points. The color lesson compares input with a training step on two adjustable numbers. Other activities use fictional records, simple calculations and written replies. No chatbot is generating these responses.</p>
  <h3>Collect the keepsakes</h3><p>Each mission has a 3D miniature. Select 3D to turn it around. Complete the mission to add it to your flight log. Select the mission counter to browse all nine.</p><h3>What can change</h3><p>Read <a class="inline-link" href="#updates">Updates</a> for product changes and the lessons they affect. The latest source check is dated ${releaseDay(reviewData.checked)}. Run a test in Model check to see how your own setup behaves.</p>
  <h3>Your data</h3><p>This browser stores your theme, progress, bookmarks and test logs on this device. Clearing site data removes them. Prompts you copy to other services follow those services’ policies.</p>
  <h3>Reading list</h3><div class="sources">${Object.keys(refs).map(cite).join('')}</div>
@@ -141,6 +198,7 @@ function toggleMark(id){
 }
 document.addEventListener('click',e=>{
  let a=e.target.closest('a');
+ if(a?.hasAttribute('data-all-missions'))filter=0;
  if(a?.dataset.hero&&finished(a.dataset.hero)&&!db.trials[a.dataset.hero])playFromStart=a.dataset.hero;
  if(a&&a.getAttribute('href')?.startsWith('#')){if($('#sheet').open)$('#sheet').close();if(a.hash===location.hash&&a.hash!=='#main'){e.preventDefault();render()}return}
  const b=e.target.closest('[data-act]');
@@ -155,9 +213,9 @@ document.addEventListener('click',e=>{
   case 'close':$('#sheet').close();break;
   case 'reset':showSheet('Clear your data?',`<p>This will remove all progress, saved missions and test results from this browser.</p><div class="actions"><button class="btn glass" data-act="close">Cancel</button><button class="btn danger" data-act="erase">Clear all data</button></div>`);break;
   case 'erase':try{localStorage.setItem('ai-learning-room.migrated','1');localStorage.removeItem(key);localStorage.removeItem('ai-learning-room.appearance');sessionStorage.removeItem('ai-learning-room.intro.v1')}catch{}location.reload();break;
-  case 'random':{const todo=missions.filter(m=>!finished(m.id)),pool=todo.length?todo:missions;const dest=pool[Math.floor(Math.random()*pool.length)].id;if(finished(dest)&&!db.trials[dest])playFromStart=dest;jump('play/'+dest);break}
+  case 'random':{const dest=surpriseMission();if(finished(dest)&&!db.trials[dest])playFromStart=dest;jump('play/'+dest);break}
   case 'bookmark':toggleMark(id);break;
-  case 'filter':filter=+id;$$('.filter').forEach((e,i)=>e.setAttribute('aria-pressed',i===filter));$('#cards').innerHTML=missionCards();chime();break;
+  case 'filter':filter=+id;$$('.filter').forEach((e,i)=>e.setAttribute('aria-pressed',i===filter));$('#cards').innerHTML=missionCards();$('[data-hero]').outerHTML=heroMission();chime();break;
   default:if(here==='workshop')engineAction(act,id,b);else if(here.startsWith('play/'))labAction(act,id,b);else if(here.startsWith('check'))checkAction(act,id,b);
  }
 });

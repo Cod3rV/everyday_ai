@@ -13,12 +13,12 @@ const refs={
   file:['Google · File uploads in Gemini Advanced','https://blog.google/products-and-platforms/products/gemini/google-gemini-update-may-2024/']
 };
 const missions=[
- {id:'predict',title:'The prediction game',topic:1,time:3,teaser:'Can you teach a model to change its guess?',
+ {id:'predict',title:'The prediction game',topic:1,time:3,teaser:'Teach a tiny model new examples and watch the odds change.',
   takeaway:'You made gold more likely, but the model could still pick blue or pink. Many language models also choose among possible next pieces of text, called tokens.',
   variable:'Here, each ending is one whole word. Real tokens can be parts of words or punctuation, too. Modern language models learn patterns by adjusting internal numbers called weights. Each new token becomes part of the next prediction.',
   sources:['llm','temp']},
- {id:'context',title:'Context is everything',topic:1,time:2,teaser:'See how one clue changes the meaning of a word.',
-  takeaway:'Context is the information available for a particular response. Adding a clue can change which continuation fits without retraining the model.',
+ {id:'context',title:'Context is everything',topic:1,time:2,teaser:'Can a canoe change how AI reads the word “bank”?',
+  takeaway:'The sentence stayed the same. The canoe made a riverbank more likely. Changing the context, or information available for a reply, can change the answer without retraining the model.',
   variable:'Apps can include different amounts of history, summarize old messages or retrieve relevant bits. Even a visible clue can be overlooked.',
   sources:['llm','memory'],probe:'past'},
  {id:'proof',title:'Spot the hallucination',topic:2,time:2,teaser:'Catch a mistake before a team email goes out.',
@@ -26,16 +26,16 @@ const missions=[
   variable:'Access to better sources can help. Check whether each claim follows from the cited passage, even when an answer comes with links.',
   sources:['accuracy'],probe:'file',
   template:'Using only [source text], check [claim]. Label it supported, contradicted or unknown. Quote the exact evidence and leave gaps open.'},
- {id:'map',title:'A map of meaning',topic:1,time:3,teaser:'See how a recommendation finds its way to you.',
-  takeaway:'An embedding represents something as a list of numbers, called a vector. Comparing vectors helps search systems find related things even when their words differ.',
-  variable:'We assigned two readable coordinates by hand. Real embeddings can have hundreds or thousands of learned coordinates. The model, distance measure and data all shape the results.',
+ {id:'map',title:'A map of meaning',topic:1,time:3,teaser:'See how a $5 limit changes what an app recommends for tonight.',
+  takeaway:'Two numbers placed each activity on the map. An embedding works much like this. It represents an item with a list of numbers so a system can find similar items. Your price limit was a separate rule.',
+  variable:'We chose two coordinates by hand. Real embeddings are often learned vectors with hundreds or thousands of numbers. The model, distance measure and data all shape the results.',
   sources:['map']},
- {id:'tools',title:'Did AI really do it?',topic:2,time:2,teaser:'Find out whether you got into pottery class.',
-  takeaway:'A model can produce a request to use a tool. The surrounding software decides whether to run it and can return a result. Look for evidence of the outcome.',
+ {id:'tools',title:'Did AI really do it?',topic:2,time:2,teaser:'Check whether your pottery class is booked and paid for.',
+  takeaway:'The app sent the request, but the first reply only put you on a waiting list. An AI tool can run successfully while your goal is still unfinished. Check the service’s final record.',
   variable:'The same model can have different tools, permissions and approval steps in different apps. Check the actual service before relying on an important action.',
   sources:['tools'],probe:'search'},
- {id:'memory',title:'How did it remember?',topic:2,time:2,teaser:'Find out why an assistant keeps picking teal.',
-  takeaway:'Current context, stored preferences and training are different ways information can influence a response. Remembering a detail once doesn’t tell you which one was involved.',
+ {id:'memory',title:'How did it remember?',topic:2,time:2,teaser:'Trace a favorite color through two chats and a training experiment.',
+  takeaway:'The app could supply “teal” from a message or a saved preference. Only fine-tuning changed the model’s weights in this experiment. Seeing the word in a reply alone can’t tell you how it got there.',
   variable:'Memory controls, retention and use for training vary across services. Check the current settings and policies for your account.',
   sources:['memory','train'],probe:'past'},
  ...daily.map((m,i)=>({...m,topic:3,time:3,sources:['train'],variable:[
@@ -43,7 +43,7 @@ const missions=[
   'A different assistant may infer a different tone. Read the draft once for promises, names and dates before you send it.',
   'The schedule can change between runs. Add up the minutes and check that the priorities still match yours.'
  ][i]}))
-];
+].sort((a,b)=>a.topic-b.topic);
 const byID=id=>missions.find(m=>m.id===id);
 const tones={predict:'#c1a4ff',context:'#5cdecf',proof:'#ffb474',map:'#88c5ff',tools:'#ff9ac1',memory:'#6fe3ce',dinner:'#ffb279',email:'#d4aaff',plan:'#93c5ff'};
 const paths={

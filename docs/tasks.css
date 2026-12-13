@@ -1,0 +1,72 @@
+/* The draft is editable sentence by sentence. The two switches below it
+   change separate decisions so learners can experiment in either order. */
+.task-body .mail-paper .mail-header,.mail-state,.plan-totals,.plan-legend,.plan-correct{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem
+}
+.mail-header{padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.mail-content{line-height:1.65;padding-top:.32rem;color:var(--ink)}
+.mail-line{
+  display:block;width:fit-content;max-width:100%;min-height:44px;margin-block:.4rem;
+  padding:.4rem .65rem;border:1px dashed var(--control-edge);background:var(--panel);
+  border-radius:.55rem;line-height:1.55;text-align:left
+}
+.mail-line:hover,.mail-line[aria-pressed=true]{
+  color:var(--lab-accent);background:color-mix(in srgb,var(--lab-accent) 11%,var(--panel));
+  border:1px solid var(--lab-accent)
+}
+.mail-line[aria-pressed=true]{text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:2px}
+.mail-instructions{display:grid;gap:.7rem}
+.mail-instructions .caption{margin:0}
+.task-body .mail-switch{display:flex;align-items:center;justify-content:space-between;gap:.65rem;text-align:left}
+.mail-state{flex-shrink:0;flex-wrap:nowrap;font-size:.875rem;gap:.55rem;font-weight:700}
+.mail-state i{display:flex;align-items:center;border:1.5px solid var(--control-edge);border-radius:2rem;width:38px;height:22px;padding:0 3px}
+.mail-state i::before{content:'';background:var(--sub);width:14px;height:14px;border-radius:50%}
+.mail-switch[aria-pressed=true] .mail-state i{background:var(--lab-accent);border-color:var(--lab-accent);justify-content:flex-end}
+.mail-switch[aria-pressed=true] .mail-state i::before{background:var(--panel)}
+
+/* The 30-minute budget is split into six five-minute blocks. The final two
+   are reserved for prep. Labels and exact totals remain available in text. */
+.plan-clock,.plan-choice,.plan-row,.plan-stepper{font-variant-numeric:tabular-nums}
+.plan-totals{line-height:1.4}
+.plan-totals span{font-size:1rem;color:var(--lab-accent);font-weight:700}
+.plan-totals .plan-excess{color:#ffba92}
+:root[data-theme=light] .plan-totals .plan-excess{color:#964000}
+.plan-track{display:grid;grid-template-columns:repeat(6,1fr);gap:.32rem;margin:.8rem 0 .42rem}
+.plan-track i{height:1.1rem;border-radius:5px;background:var(--panel);border:1px solid var(--control-edge)}
+.plan-track .plan-busy{background:var(--lab-accent);border-color:var(--lab-accent)}
+.plan-track .plan-held,.plan-track .plan-spill{
+  background:repeating-linear-gradient(125deg,transparent 0 4px,var(--line) 4px 8px);border-style:dashed
+}
+.plan-track .plan-spill{background-color:color-mix(in srgb,#fb8849 75%,var(--panel));border-color:#a94616}
+.plan-legend{color:var(--sub);font-size:.875rem}
+.plan-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.7rem}
+.task-body .plan-choice,.task-body .plan-row{
+  display:flex;align-items:center;justify-content:flex-start;gap:.75rem;min-width:0;text-align:left
+}
+.plan-check{display:grid;place-items:center;width:1.23rem;height:1.23rem;flex:none;line-height:1;border-radius:.33rem;border:1px solid var(--control-edge)}
+.plan-choice[aria-pressed=true] .plan-check{background:var(--lab-accent);border-color:var(--lab-accent);color:var(--panel);font-weight:700}
+.plan-min,.plan-pin{margin-left:auto;font-weight:700;font-size:.94rem;flex:none;color:var(--pale)}
+.plan-pin{color:var(--lab-accent)}
+.plan-time{min-width:5.8rem;color:var(--sub);font-size:.94rem}
+.plan-order .plan-row[aria-pressed=true] .plan-name{font-weight:700}
+.plan-audit .plan-row{padding:.65rem 0;border-bottom:1px solid var(--line);font-size:1rem}
+.plan-correct{gap:.65rem;margin-top:1rem}
+.plan-stepper{display:flex;align-items:center;gap:.6rem;max-width:100%;font-weight:700}
+.plan-stepper span{min-width:3.8rem;text-align:center;color:var(--lab-accent)}
+.plan-stepper button{
+  display:grid;place-items:center;width:44px;min-height:44px;border:1px solid var(--control-edge);
+  border-radius:.75rem;background:var(--panel);font-size:1.35rem;line-height:1
+}
+.plan-stepper button:enabled:hover{color:var(--lab-accent);border-color:var(--lab-accent)}
+@container (max-width: 25rem) {
+  .task-body .plan-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .5rem}
+  .task-body .plan-row .plan-name{grid-area:1/1;line-height:1.35}
+  .task-body .plan-row .plan-time{grid-area:2/1;min-width:0;font-size:.875rem}
+  .task-body .plan-row :is(.plan-pin,.plan-min){grid-area:1/2/3/3;max-width:5rem;text-align:right}
+  .task-body .plan-choice{gap:.55rem}
+}
+@container (max-width: 15rem){
+  .task-body .mail-switch,.plan-stepper,.task-body .plan-choice{flex-wrap:wrap}
+  .task-body .plan-choice .plan-min{flex-shrink:1}
+  .task-body .plan-row{display:flex;flex-wrap:wrap;gap:.35rem}
+}
