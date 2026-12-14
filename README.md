@@ -4,6 +4,8 @@
 
 **What can an AI assistant actually do, and how would you know?** AI Learning Room is a browser-based lab for curious beginners, instructors and teams. Nine short missions let you change a prediction, check a claim and build a useful prompt. Come back after a product update to see which assumptions still hold.
 
+**Visit here:** https://cod3rv.github.io/everyday_ai/docs/index.html
+
 [![AI Learning Room intro. An astronaut reaches for a star. How does AI choose a word?](docs/media/AI-Learning-Room-Poster.jpg)](docs/media/AI-Learning-Room-Intro.mp4)
 
 [48-second introduction](docs/media/AI-Learning-Room-Intro.mp4) · [Listen to Blue Hour](docs/media/AI-Learning-Room-Blue-Hour.mp3) · [Visual transcript](docs/media/AI-Learning-Room-Intro.txt) · [Three-page field guide](docs/media/AI-Learning-Room-Field-Guide.pdf)
